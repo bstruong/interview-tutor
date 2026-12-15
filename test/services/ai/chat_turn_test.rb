@@ -5,7 +5,9 @@ require "test_helper"
 class Ai::ChatTurnTest < ActiveSupport::TestCase
   FixtureTransport = Class.new do
     def initialize(sse) = @sse = sse
-    def post_sse(*)
+    attr_reader :last_body
+    def post_sse(_url, body)
+      @last_body = body
       @sse.each_line do |line|
         line = line.strip
         next unless line.start_with?("data:")
@@ -30,15 +32,35 @@ class Ai::ChatTurnTest < ActiveSupport::TestCase
     assert_equal "Lead with impact.", turn.run!(messages: [ { role: "user", content: "x" } ])
     assert_equal %i[began heartbeat streamed ended], turn.events
     assert_equal :released, @lease.state
+    assert_equal 512, @transport.last_body[:max_tokens]
   end
 
-  test "configuration require_llm and from_env" do
+  test "ignores reasoning_content and keeps visible content" do
+    transport = FixtureTransport.new(file_fixture("ai/chat_completion_reasoning.sse").read)
+    client = Ai::ChatClient.new(
+      base_url: "http://<llm-endpoint>:8080/v1", model: "<coach-preset-id>",
+      transport:, max_tokens: 512
+    )
+    assert_equal "Lead with impact.", client.stream_chat(messages: [])
+  end
+
+  test "empty visible content fails closed" do
+    transport = FixtureTransport.new(file_fixture("ai/chat_completion_reasoning_only.sse").read)
+    client = Ai::ChatClient.new(
+      base_url: "http://<llm-endpoint>:8080/v1", model: "<coach-preset-id>",
+      transport:, max_tokens: 64
+    )
+    assert_raises(Ai::ChatClient::EmptyContentError) { client.stream_chat(messages: []) }
+  end
+
+  test "configuration require_llm and from_env defaults max_tokens" do
     cfg = Ai::Configuration.from_env(
       "LLM_BASE_URL" => "http://<llm-endpoint>:8080/v1",
       "GPU_LEASE_NAME" => "<gpu-lease-name>",
       "GPU_LEASE_NAMESPACE" => "<gpu-lease-namespace>",
       "GPU_LEASE_HOLDER_ID" => "tutor-a"
     )
+    assert_equal 512, cfg.llm_max_tokens
     assert_equal "Lead with impact.", Ai::ChatClient.from_configuration(cfg, transport: @transport).stream_chat(messages: [])
     assert_raises(Ai::Lease::ConfigurationError) { Ai::Configuration.new.require_llm! }
   end

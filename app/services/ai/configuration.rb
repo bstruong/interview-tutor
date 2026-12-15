@@ -3,13 +3,14 @@
 module Ai
   # Env-backed LLM + GPU lease settings. Placeholders only in git.
   class Configuration
-    ATTRS = %i[llm_base_url llm_model gpu_lease_name gpu_lease_namespace holder_id].freeze
+    ATTRS = %i[llm_base_url llm_model llm_max_tokens gpu_lease_name gpu_lease_namespace holder_id].freeze
     attr_reader(*ATTRS)
 
     def self.from_env(env = ENV)
       new(
         llm_base_url: env["LLM_BASE_URL"].presence,
         llm_model: env["LLM_MODEL"].presence || "<coach-preset-id>",
+        llm_max_tokens: (env["LLM_MAX_TOKENS"].presence || ChatClient::DEFAULT_MAX_TOKENS).to_i,
         gpu_lease_name: env["GPU_LEASE_NAME"].presence,
         gpu_lease_namespace: env["GPU_LEASE_NAMESPACE"].presence,
         holder_id: env["GPU_LEASE_HOLDER_ID"].presence
