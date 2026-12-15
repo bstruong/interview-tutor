@@ -1,13 +1,15 @@
 # Bet B — S1 lease + local LLM chat
 
 **Draft** · Small Batch (1–3 agent-days) · Cycle 1  
-**Depends:** Bet A spike **B** answered (or Brian waives).
+**Depends:** Bet A **voice proven** gate (turn latency + subjective quality +
+local PII pass) — or Brian waives. Recommend **wait**; do not burn this
+appetite until A’s numbers exist. Homelab lease mutate remains **human-run only**.
 
 ## Problem
 
 Need a client of the existing local LLM: acquire `<gpu-lease-name>`, stream
 `<llm-endpoint>`, heartbeat, release — no GPU steal, no mid-session restart of
-the shared service.
+the shared service. Voice I/O and local redaction are Bet A’s job.
 
 ## Appetite / circuit breaker
 
@@ -29,8 +31,8 @@ Client only — not a second LLM stack. Prefer operator session contract.
 ## Rabbit holes / no-gos
 
 Full voice loop · UI polish · Hybrid busy-fallback · broad RBAC · private
-scripts in public git · S2–S5 · hosted egress · cloud STT/TTS · LLM restart ·
-lease steal · curriculum/scoring/coding.
+scripts in public git · S2–S5 · hosted graders / hosted egress calls / spend
+caps · cloud STT/TTS · LLM restart · lease steal · curriculum/scoring/coding.
 
 ## Cloud scopes
 
