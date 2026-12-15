@@ -10,8 +10,8 @@ Spike harnesses only — not Rails product chrome. Pass/fail:
 | VAD + hangover | cloud unit/integration | [`vad/`](vad/) |
 | Local PII redactor | cloud metrics | [`pii/`](pii/) |
 | CPU STT harness | cloud timings; homelab authoritative | [`stt/`](stt/) |
-| CPU TTS + barge-in | cloud stub/state; homelab Piper | [`tts/`](tts/) |
-| Kokoro British TTS A/B | cloud stub/CPU; homelab listen | [`kokoro-tts/`](kokoro-tts/) |
+| CPU TTS + barge-in | cloud stub/state; Piper FAIL (not practice) | [`tts/`](tts/) |
+| Kokoro British TTS A/B | cloud stub/CPU; GO `bf_isabella` / alt `bf_emma` | [`kokoro-tts/`](kokoro-tts/) |
 | Transport + e2e budget | cloud harness; homelab WS/HTTPS | [`transport/`](transport/) |
 
 Rules: synthetic or openly licensed fixtures only; no paid APIs; pin versions +
