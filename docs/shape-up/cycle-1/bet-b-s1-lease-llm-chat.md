@@ -2,8 +2,9 @@
 
 **Draft** · Small Batch (1–3 agent-days) · Cycle 1  
 **Depends:** Bet A **voice proven** gate (turn latency + subjective quality +
-local PII pass) — or Brian waives. Recommend **wait**; do not burn this
-appetite until A’s numbers exist. Homelab lease mutate remains **human-run only**.
+local PII pass) — or Brian waives. **Voice subjective (2026-12-15):** GO —
+Kokoro `bf_isabella` default / `bf_emma` alt; Bet B **unblocked on voice**.
+Homelab lease mutate remains **human-run only**.
 
 ## Problem
 

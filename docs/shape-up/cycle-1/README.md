@@ -15,9 +15,11 @@ Hosted-LLM graders / hosted call path / spend caps wait until voice is proven.
 4. Circuit breaker: no auto-extend  
 5. Shared GPU lease / LLM wake-mutate: **human-run only** (morning/evening);
    never restart the shared LLM mid-session  
-6. **Bet B vs A:** recommend **Bet B waits** for Bet A’s voice+PII gate (below).
-   Cloud-only lease FSM stubs may run alongside only if Brian waives; Homelab
-   lease mutate still waits on A’s measured voice numbers.
+6. **Bet B vs A:** voice subjective gate **GO** (Homelab 2026-12-15): default
+   practice TTS Kokoro `bf_isabella` (`en-gb`), alt `bf_emma`; Piper not the
+   practice path. Bet B **unblocked on voice**. Remaining A items (e2e p50,
+   HTTPS/mic, etc.) still fill on Homelab. Homelab lease mutate stays
+   human-run only.
 
 **Operator handoff (Homelab):** holder id; `<gpu-lease-name>` /
 `<gpu-lease-namespace>`; `<llm-endpoint>` via env; operator session scripts (not
@@ -33,7 +35,9 @@ apply/lease/LLM-restart/sealed-secrets = operator only. No secrets here.
 
 **Gate A → B:** Bet A pass = measured turn-latency within budget **and** Brian
 subjective voice-quality sign-off **and** local redactor recall/precision/latency
-pass. Then Bet B may be bet. Fail/reshape A before burning B appetite.
+pass. **Voice quality (2026-12-15):** signed off — Kokoro `bf_isabella` default;
+Bet B unblocked on voice. Still complete A’s remaining Homelab measurements
+before treating the full A→B gate as closed.
 
 **Why not full P1 (S1–S5):** spoken-answer done-when assumed a longer appetite.
 Two Small Batches fit the cap; S2–S5 wait for cool-down reshape.

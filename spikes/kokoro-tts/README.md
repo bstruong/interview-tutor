@@ -5,11 +5,26 @@
 After Piper FAIL: legal UK female presets for a calm British-assistant vibe
 (FRIDAY-*like* in prose only — **never** clone MCU / Kerry Condon / film audio).
 
+## Decision (Homelab, 2026-12-15 America/Los_Angeles)
+
+| Role | Voice |
+| --- | --- |
+| **Default practice TTS** | Kokoro `bf_isabella` (`en-gb`) |
+| **Alternate** | `bf_emma` |
+| **Not practice path** | Piper (subjective FAIL) |
+
+Pin `kokoro-onnx==0.6.1`. Models stay gitignored under `spikes/kokoro-tts/models/`.
+**Legal:** official Apache-2.0 presets only; no MCU/actor/film likeness cloning.
+**Voice gate:** GO — Bet B unblocked on voice.
+
 ## A/B voice IDs (`en-gb`)
 
 From `hexgrad/Kokoro-82M` VOICES.md. UK female only; US skipped (UK exists).
 
-`bf_emma` (best, B-) · `bf_isabella` (C) · `bf_alice` (D) · `bf_lily` (D)
+Homelab listen: `bf_isabella` PASS (default) · `bf_emma` PASS (alternate) ·
+`bf_alice` FAIL · `bf_lily` FAIL.
+
+Upstream card grades (context only): emma B- · isabella C · alice D · lily D.
 
 ## Licenses
 

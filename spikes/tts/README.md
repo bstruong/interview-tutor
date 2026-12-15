@@ -2,6 +2,9 @@
 
 **TTS pass:** TTFA OK on 2–4 sentence reply. **Barge-in:** speech stops playback.
 
+**Practice voice path:** Piper is **not** the practice TTS (Homelab subjective
+FAIL). Use Kokoro `bf_isabella` / alt `bf_emma` — see [`../kokoro-tts/`](../kokoro-tts/).
+
 ```bash
 python3 spikes/tts/barge_in_test.py
 python3 spikes/tts/bench.py --stub
