@@ -41,3 +41,9 @@
 # Local-only denylist overlays (may contain private tokens)
 /config/public-denylist.local.yml
 /mise.local.toml
+
+# Spike harness outputs / model caches (never commit personal audio)
+/spikes/**/out/
+/spikes/**/models/
+/spikes/**/*.{wav,onnx,bin}
+/spikes/**/.cache/
