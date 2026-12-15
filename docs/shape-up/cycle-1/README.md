@@ -4,25 +4,29 @@ Agents draft; **Brian edits/approves before betting.** Locked:
 [`../README.md`](../README.md) — 2-week build + cool-down; Small Batch 1–3
 agent-days or Big Batch full cycle; ≤2 bets; hard stop; Cloud/Homelab separate.
 
-**Steer (2026-12-15):** Spike focus = **voice loop + local PII redaction**.
-Hosted-LLM graders / hosted call path / spend caps wait until voice is proven.
+**Steer (2026-12-15):** Voice + local PII + lease proven. Next kill/go =
+**typing coach smoke** (easy DSA + CodeMirror) — **all self-hosted** (local
+lease + `<llm-endpoint>` only; no hosted-token spend) before more product
+appetite.
 
 **Status (2026-12-15):** Bet A **done / GO** (voice + local PII; Kokoro
 **`bf_isabella`** default, alt `bf_emma`; Piper not practice path). Bet B
-**done / GO** (lease + LLM stream; busy fail-closed). **Bet C** — **Bet**
-(Brian LGTM 2026-12-15 America/Los_Angeles); Small Batch build in progress.
-TTS stays on CPU and does **not** use `<gpu-lease-name>`.
+**done / GO** (lease + LLM stream; busy fail-closed). Bet C **done / GO**
+(spoken Local-only vertical slice). **Bet D** — **draft** typing coach smoke
+for Brian to bet / edit / drop. TTS stays on CPU and does **not** use
+`<gpu-lease-name>` when voice is used.
 
 ## Brian — decide
 
 1. **Bet A** — **done / GO**  
 2. **Bet B** — **done / GO**  
-3. **Bet C** ([spoken Local-only vertical slice](./bet-c-spoken-vertical-slice.md))
-   — **Bet** (Brian LGTM); build Cloud scopes; Homelab e2e at check-ins  
-4. Cap ≤2 in flight; circuit breaker: no auto-extend  
-5. Shared GPU lease / LLM wake-mutate: **human-run only** (morning/evening);
+3. **Bet C** — **done / GO**  
+4. **Bet D** ([typing coach smoke](./bet-d-typing-coach-smoke.md)) — approve,
+   edit, or drop; confirm **Small Batch**  
+5. Cap ≤2 in flight; circuit breaker: no auto-extend  
+6. Shared GPU lease / LLM wake-mutate: **human-run only** (morning/evening);
    never restart the shared LLM mid-session  
-6. Coach preset: `max_tokens ≥ 512` **or** non-reasoning `<coach-preset-id>`
+7. Coach preset: `max_tokens ≥ 512` **or** non-reasoning `<coach-preset-id>`
    so streams are not empty (Bet B Homelab note)
 
 **Operator handoff (Homelab):** holder id; `<gpu-lease-name>` /
@@ -37,27 +41,32 @@ operator session scripts (not in git); trusted CA for
 | --- | --- | --- | --- |
 | **A** | [Voice + local PII spikes](./bet-a-p0-spikes.md) | Small Batch | **Done / GO** |
 | **B** | [S1 lease + LLM chat](./bet-b-s1-lease-llm-chat.md) | Small Batch | **Done / GO** |
-| **C** | [Spoken Local-only vertical slice](./bet-c-spoken-vertical-slice.md) | Small Batch | **Bet** (Brian LGTM 2026-12-15) — build in progress |
+| **C** | [Spoken Local-only vertical slice](./bet-c-spoken-vertical-slice.md) | Small Batch | **Done / GO** |
+| **D** | [Typing coach smoke (easy DSA)](./bet-d-typing-coach-smoke.md) | Small Batch | **Draft** — Brian decide |
 
-**Gate A → B:** cleared. **Gate A+B → C:** cleared (Brian LGTM). Wire one spoken
-Local-only turn; Homelab e2e stays human-run.
+**Gate A → B → C:** cleared. **Gate A+B+C → D:** draft kill/go before more
+coding/product investment. Homelab lease mutate stays human-run.
 
-**Why not full P1 (S2–S5 chrome):** spoken-answer done-when fits one Small Batch
-vertical slice; S2–S5 product chrome and Hybrid wait for cool-down reshape.
+**Why Bet D now:** spoken path is GO; Brian needs a typed DSA + tutor chat
+feel test before sandbox / mastery / Hybrid appetite.
 
 ## Deferred (needs explicit later bet)
 
-Voice gate cleared; do **not** open these inside Bet C:
+Do **not** open these inside Bet D:
 
-- Hosted-LLM graders / dual-judge scoring drift  
+- **Any hosted LLM / TTS / STT / graders** (zero hosted-token spend this bet)  
 - Hosted-model call path through egress proxy  
 - Hosted spend caps / budget runaway controls  
+- Full coding sandbox / unprivileged Jobs (Pitch 5)  
+- Excalidraw / whiteboard  
 
-**Why:** Hybrid quality and score calibration wait for an explicit hosted pitch;
-local redaction stays in A; live hosted call + caps stay out of C.
+**Why:** D is a self-hosted typing + local-LLM chat smoke only; hosted spend,
+graders, Hybrid, and runners wait for an explicit later bet after Brian’s
+GO/KILL.
 
 ## Not in cycle
 
-S2–S5 product chrome · Hybrid hosted path · mastery · coding · cloud STT/TTS ·
-second GPU LLM · restarting shared LLM mid-session · MCU voice cloning.
-**Rabbit holes:** UI polish, barge-in perfectionism, undeclared third bets.
+S2–S5 product chrome · Hybrid hosted path · mastery · full coding sandbox ·
+Excalidraw · cloud STT/TTS · second GPU LLM · restarting shared LLM
+mid-session · MCU voice cloning. **Rabbit holes:** voice polish, UI polish,
+undeclared third bets.
