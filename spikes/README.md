@@ -7,7 +7,8 @@ Spike harnesses only — not Rails product chrome. Pass/fail:
 | --- | --- | --- |
 | Mic + playback | cloud harness; homelab HTTPS/mic | [`mic-playback/`](mic-playback/) |
 | Fixtures | synthetic audio/text | [`fixtures/`](fixtures/) |
-| VAD / STT / TTS / transport / barge-in / PII | follow-up PRs | — |
+| VAD + hangover | cloud unit/integration | [`vad/`](vad/) |
+| STT / TTS / transport / barge-in / PII | follow-up PRs | — |
 
 Rules: synthetic or openly licensed fixtures only; no paid APIs; pin versions +
 licenses; placeholders only (`<site>.local`, `192.0.2.x`, `<llm-endpoint>`,
