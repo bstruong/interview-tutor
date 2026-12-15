@@ -1,0 +1,29 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class Voice::SessionsControllerTest < ActionDispatch::IntegrationTest
+  setup { sign_in_as(User.take) }
+
+  test "show renders CodeMirror left and voice-only coach panel" do
+    get voice_session_path
+    assert_response :success
+    assert_select "h1", text: /Two Sum/
+    assert_select "[data-controller=code-editor]", count: 1
+    assert_select "[data-voice-editor=buffer]", count: 1
+    assert_select "[data-voice-coach-panel=true]", count: 1
+    assert_select "[data-voice-mic=start]", count: 1
+    assert_select "[data-voice-transcript=readonly]", count: 1
+    # Hard product constraint: no text chat composer in the coach panel.
+    assert_select "[data-voice-coach-panel=true] textarea", count: 0
+    assert_select "[data-voice-coach-panel=true] input[type=text]", count: 0
+    assert_select "form[action=?]", voice_session_path, count: 0
+    assert_no_match(/Ask the coach|Send coach turn|name="message"/, response.body)
+  end
+
+  test "requires authentication" do
+    sign_out
+    get voice_session_path
+    assert_redirected_to new_session_path
+  end
+end

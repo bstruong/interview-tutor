@@ -1,0 +1,51 @@
+<% content_for :title, "Voice workspace — #{@problem.title}" %>
+
+<div class="w-full max-w-5xl mx-auto py-8 space-y-4">
+  <header class="space-y-2">
+    <p class="text-sm opacity-70">Voice workspace · Local / self-hosted only</p>
+    <h1 class="text-2xl font-semibold tracking-tight"><%= @problem.title %></h1>
+    <p class="text-base leading-relaxed opacity-90"><%= @problem.statement %></p>
+  </header>
+
+  <%= render "shared/busy_lease_banner", signal: @busy_signal %>
+
+  <div class="grid gap-6 lg:grid-cols-2" data-controller="code-editor"
+       data-code-editor-doc-value="<%= @buffer.presence || @problem.starter %>">
+    <section aria-label="Solution editor" class="space-y-2">
+      <div class="flex items-baseline justify-between gap-3">
+        <label class="block text-sm font-medium">Your solution</label>
+        <p class="text-xs opacity-60" data-code-editor-target="status">Loading editor…</p>
+      </div>
+      <div data-code-editor-target="host"
+           class="min-h-[16rem] rounded border border-gray-300 bg-white shadow-sm overflow-hidden [&_.cm-editor]:min-h-[16rem] [&_.cm-scroller]:font-mono [&_.cm-scroller]:text-sm"></div>
+      <input type="hidden" name="buffer" data-code-editor-target="buffer" data-voice-editor="buffer" value="<%= @buffer.presence || @problem.starter %>">
+      <input type="hidden" name="selection" data-code-editor-target="selection" data-voice-editor="selection" value="">
+      <input type="hidden" name="cursor" data-code-editor-target="cursor" data-voice-editor="cursor" value="0">
+    </section>
+
+    <section aria-label="Voice coach" class="space-y-3" data-voice-coach-panel="true">
+      <p class="text-sm font-medium">Voice coach</p>
+      <p class="text-xs opacity-70">Mic only — no text chat. Spoken turns include your live editor buffer.</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" data-voice-mic="start" class="rounded bg-gray-900 px-3 py-2 text-sm text-white" disabled>
+          Start mic
+        </button>
+        <p class="text-xs opacity-60" data-voice-coach-state="idle">Coach idle</p>
+      </div>
+      <div aria-label="Read-only transcript" data-voice-transcript="readonly"
+           class="min-h-[12rem] rounded border border-gray-200 bg-gray-50 p-3 text-sm space-y-2 overflow-y-auto">
+        <% if @learner_text.present? %>
+          <p data-voice-line="learner"><span class="font-medium">You:</span> <%= @learner_text %></p>
+        <% end %>
+        <% if @coach_text.present? %>
+          <p data-voice-line="coach"><span class="font-medium">Coach:</span> <%= @coach_text %></p>
+        <% end %>
+        <% if @learner_text.blank? && @coach_text.blank? %>
+          <p class="opacity-50">Transcript appears here after you speak.</p>
+        <% end %>
+      </div>
+    </section>
+  </div>
+
+  <p class="text-sm"><%= link_to "Back home", root_path, class: "underline opacity-80" %></p>
+</div>
