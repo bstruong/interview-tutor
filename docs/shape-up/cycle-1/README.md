@@ -6,8 +6,10 @@ agent-days or Big Batch full cycle; ≤2 bets; hard stop; Cloud/Homelab separate
 
 **Steer (2026-12-15):** Voice + local PII + lease proven. Next kill/go =
 **typing coach smoke** (easy DSA + CodeMirror) — **all self-hosted** (local
-lease + `<llm-endpoint>` only; no hosted-token spend) before more product
-appetite.
+lease + `<llm-endpoint>` only; no hosted-token spend; **no sandbox runner**).
+Every coach chat turn **must** include the live CodeMirror buffer (+ optional
+selection/cursor) so the tutor can feedback / hint / advise / explain on the
+code — before more product appetite.
 
 **Status (2026-12-15):** Bet A **done / GO** (voice + local PII; Kokoro
 **`bf_isabella`** default, alt `bf_emma`; Piper not practice path). Bet B
@@ -48,7 +50,8 @@ operator session scripts (not in git); trusted CA for
 coding/product investment. Homelab lease mutate stays human-run.
 
 **Why Bet D now:** spoken path is GO; Brian needs a typed DSA + tutor chat
-feel test before sandbox / mastery / Hybrid appetite.
+feel test (live buffer on every coach turn; no runner) before sandbox /
+mastery / Hybrid appetite.
 
 ## Deferred (needs explicit later bet)
 
