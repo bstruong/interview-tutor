@@ -46,7 +46,14 @@ jobs:
   sticky-verdict:
     name: Sticky verdict
     needs: [size-gate, invariants]
-    if: ${{ always() && !github.event.pull_request.draft }}
+    # Skip when a concurrent Review run cancelled the gates (label race) so we
+    # do not overwrite a good sticky with FLAGGED from cancelled deps.
+    if: >-
+      ${{ always()
+          && !cancelled()
+          && !github.event.pull_request.draft
+          && needs.size-gate.result != 'cancelled'
+          && needs.invariants.result != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       - name: Upsert sticky Shrek verdict
