@@ -10,7 +10,8 @@ Spike harnesses only — not Rails product chrome. Pass/fail:
 | VAD + hangover | cloud unit/integration | [`vad/`](vad/) |
 | Local PII redactor | cloud metrics | [`pii/`](pii/) |
 | CPU STT harness | cloud timings; homelab authoritative | [`stt/`](stt/) |
-| TTS / transport / barge-in | follow-up PRs | — |
+| CPU TTS + barge-in | cloud stub/state; homelab Piper | [`tts/`](tts/) |
+| Transport / e2e budget | follow-up PR | — |
 
 Rules: synthetic or openly licensed fixtures only; no paid APIs; pin versions +
 licenses; placeholders only (`<site>.local`, `192.0.2.x`, `<llm-endpoint>`,
