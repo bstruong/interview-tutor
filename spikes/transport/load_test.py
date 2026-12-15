@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send synthetic PCM frames; expect utterance_end. Requires sidecar + websockets."""
+"""Send synthetic PCM frames; expect transcript_ready. Requires sidecar + websockets."""
 from __future__ import annotations
 
 import asyncio
@@ -35,8 +35,9 @@ async def run(url: str) -> None:
             await ws.send(frame(0.0))
         msg = await asyncio.wait_for(ws.recv(), timeout=2)
         data = json.loads(msg)
-        assert data.get("event") == "utterance_end"
-        print(f"PASS transport utterance_end t_ms={data.get('t_ms')}")
+        assert data.get("event") == "transcript_ready"
+        assert "text" in data
+        print(f"PASS transport transcript_ready t_ms={data.get('t_ms')} text={data.get('text')!r}")
 
 
 if __name__ == "__main__":
