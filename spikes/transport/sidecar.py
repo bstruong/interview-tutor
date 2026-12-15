@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal inference-sidecar WS: PCM frames in → utterance_end JSON out."""
+"""Minimal inference-sidecar WS: PCM frames → transcript_ready (STT + PII scrub)."""
 from __future__ import annotations
 
 import argparse
@@ -8,8 +8,8 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vad"))
-from vad import EnergyVad, VadConfig  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from utterance_path import StubStt, UtterancePath  # noqa: E402
 
 try:
     import websockets
@@ -19,12 +19,13 @@ except ImportError:
 
 
 async def handler(ws):
-    vad = EnergyVad(VadConfig(hangover_ms=200, min_speech_ms=40))
+    # StubStt in Cloud/CI; Homelab may swap a real STT later — never GPU lease.
+    path = UtterancePath(StubStt())
     async for message in ws:
         if isinstance(message, bytes):
-            ended = vad.push_frame(message)
-            if ended:
-                await ws.send(json.dumps({"event": "utterance_end", "t_ms": ended.end_frame * vad.cfg.frame_ms}))
+            ready = path.push_frame(message)
+            if ready:
+                await ws.send(json.dumps(ready))
         elif message == "ping":
             await ws.send("pong")
 
