@@ -1,0 +1,13 @@
+# Gitleaks config for this public repository.
+title = "interview-tutor"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Benign paths"
+paths = [
+  '''^\.gitleaks\.toml$''',
+  '''^config/public-denylist\.yml$''',
+  '''^scripts/check-public-denylist\.sh$''',
+]
