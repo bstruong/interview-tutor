@@ -4,6 +4,7 @@ Rails.application.routes.draw do
 
   namespace :typing do
     resource :session, only: :show
+    resources :coach_turns, only: :create
   end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

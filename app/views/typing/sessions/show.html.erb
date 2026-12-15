@@ -7,29 +7,31 @@
     <p class="text-base leading-relaxed opacity-90"><%= @problem.statement %></p>
   </header>
 
-  <section
-    aria-label="Solution editor"
-    class="space-y-2"
-    data-controller="code-editor"
-    data-code-editor-doc-value="<%= @problem.starter %>"
-  >
-    <div class="flex items-baseline justify-between gap-3">
-      <label class="block text-sm font-medium">Your solution</label>
-      <p class="text-xs opacity-60" data-code-editor-target="status">Loading editor…</p>
-    </div>
+  <%= render "shared/busy_lease_banner", signal: @busy_signal %>
 
-    <div
-      data-code-editor-target="host"
-      class="min-h-[16rem] rounded border border-gray-300 bg-white shadow-sm overflow-hidden [&_.cm-editor]:min-h-[16rem] [&_.cm-scroller]:font-mono [&_.cm-scroller]:text-sm"
-    ></div>
+  <%= form_with url: typing_coach_turns_path, method: :post, class: "space-y-6",
+        data: { controller: "code-editor", code_editor_doc_value: (@buffer.presence || @problem.starter) } do %>
+    <section aria-label="Solution editor" class="space-y-2">
+      <div class="flex items-baseline justify-between gap-3">
+        <label class="block text-sm font-medium">Your solution</label>
+        <p class="text-xs opacity-60" data-code-editor-target="status">Loading editor…</p>
+      </div>
+      <div data-code-editor-target="host"
+           class="min-h-[16rem] rounded border border-gray-300 bg-white shadow-sm overflow-hidden [&_.cm-editor]:min-h-[16rem] [&_.cm-scroller]:font-mono [&_.cm-scroller]:text-sm"></div>
+      <input type="hidden" name="buffer" data-code-editor-target="buffer" data-typing-editor="buffer" value="<%= @buffer.presence || @problem.starter %>">
+      <input type="hidden" name="selection" data-code-editor-target="selection" data-typing-editor="selection" value="">
+      <input type="hidden" name="cursor" data-code-editor-target="cursor" data-typing-editor="cursor" value="0">
+    </section>
+    <section aria-label="Coach chat" class="space-y-3">
+      <label for="typing-message" class="block text-sm font-medium">Ask the coach</label>
+      <textarea id="typing-message" name="message" rows="3" class="w-full rounded border border-gray-300 p-3 text-sm"><%= @message %></textarea>
+      <button type="submit" class="rounded bg-gray-900 px-3 py-2 text-sm text-white">Send coach turn</button>
+    </section>
+  <% end %>
 
-    <%# Live fields posted with every coach turn (buffer required; selection/cursor optional). %>
-    <input type="hidden" name="buffer" data-code-editor-target="buffer" data-typing-editor="buffer" value="<%= @problem.starter %>">
-    <input type="hidden" name="selection" data-code-editor-target="selection" data-typing-editor="selection" value="">
-    <input type="hidden" name="cursor" data-code-editor-target="cursor" data-typing-editor="cursor" value="0">
-  </section>
+  <% if @coach_text.present? %>
+    <section aria-label="Coach reply" class="rounded border border-gray-200 bg-gray-50 p-4 text-sm whitespace-pre-wrap"><%= @coach_text %></section>
+  <% end %>
 
-  <p class="text-sm">
-    <%= link_to "Back home", root_path, class: "underline opacity-80 hover:opacity-100" %>
-  </p>
+  <p class="text-sm"><%= link_to "Back home", root_path, class: "underline opacity-80" %></p>
 </div>
