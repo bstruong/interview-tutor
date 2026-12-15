@@ -9,8 +9,8 @@
 
   <%= render "shared/busy_lease_banner", signal: @busy_signal %>
 
-  <div class="grid gap-6 lg:grid-cols-2" data-controller="code-editor"
-       data-code-editor-doc-value="<%= @buffer.presence || @problem.starter %>">
+  <%= form_with url: voice_spoken_turns_path, method: :post, class: "grid gap-6 lg:grid-cols-2",
+        data: { controller: "code-editor", code_editor_doc_value: (@buffer.presence || @problem.starter) } do %>
     <section aria-label="Solution editor" class="space-y-2">
       <div class="flex items-baseline justify-between gap-3">
         <label class="block text-sm font-medium">Your solution</label>
@@ -27,10 +27,12 @@
       <p class="text-sm font-medium">Voice coach</p>
       <p class="text-xs opacity-70">Mic only — no text chat. Spoken turns include your live editor buffer.</p>
       <div class="flex flex-wrap items-center gap-3">
-        <button type="button" data-voice-mic="start" class="rounded bg-gray-900 px-3 py-2 text-sm text-white" disabled>
-          Start mic
+        <button type="submit" data-voice-mic="start" class="rounded bg-gray-900 px-3 py-2 text-sm text-white">
+          Speak turn
         </button>
-        <p class="text-xs opacity-60" data-voice-coach-state="idle">Coach idle</p>
+        <p class="text-xs opacity-60" data-voice-coach-state="<%= @coach_speaking ? 'speaking' : 'idle' %>">
+          <%= @coach_speaking ? "Coach speaking (Kokoro bf_isabella)" : "Coach idle" %>
+        </p>
       </div>
       <div aria-label="Read-only transcript" data-voice-transcript="readonly"
            class="min-h-[12rem] rounded border border-gray-200 bg-gray-50 p-3 text-sm space-y-2 overflow-y-auto">
@@ -44,8 +46,13 @@
           <p class="opacity-50">Transcript appears here after you speak.</p>
         <% end %>
       </div>
+      <% if @tts_chunks.present? %>
+        <p class="text-xs opacity-60" data-voice-tts-chunks="<%= @tts_chunks.size %>">
+          TTS chunks: <%= @tts_chunks.size %> (CPU stub)
+        </p>
+      <% end %>
     </section>
-  </div>
+  <% end %>
 
   <p class="text-sm"><%= link_to "Back home", root_path, class: "underline opacity-80" %></p>
 </div>

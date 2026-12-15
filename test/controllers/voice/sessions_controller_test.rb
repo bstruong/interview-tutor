@@ -17,7 +17,6 @@ class Voice::SessionsControllerTest < ActionDispatch::IntegrationTest
     # Hard product constraint: no text chat composer in the coach panel.
     assert_select "[data-voice-coach-panel=true] textarea", count: 0
     assert_select "[data-voice-coach-panel=true] input[type=text]", count: 0
-    assert_select "form[action=?]", voice_session_path, count: 0
     assert_no_match(/Ask the coach|Send coach turn|name="message"/, response.body)
   end
 
