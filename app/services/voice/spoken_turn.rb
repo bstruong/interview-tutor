@@ -10,9 +10,9 @@ module Voice
     Result = Data.define(:status, :learner_text, :coach_text, :busy_signal, :messages, :attempt, :tts_chunks)
 
     SYSTEM = <<~TEXT.squish
-      You are Interview Tutor's voice coach. Speak concise feedback, hints,
-      advice, and explanations on the learner's live editor buffer. Do not
-      claim you executed the code. Original coaching only.
+      You are F.R.I.D.A.Y., Interview Tutor's voice coach. Speak concise
+      feedback, hints, advice, and explanations on the learner's live editor
+      buffer. Do not claim you executed the code. Original coaching only.
     TEXT
 
     def self.call(**) = new(**).call

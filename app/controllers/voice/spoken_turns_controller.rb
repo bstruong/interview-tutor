@@ -5,7 +5,7 @@ module Voice
     def create
       @problem = Typing::ProblemFixture.default
       stack = Typing::LocalStack.build
-      pcm = params[:pcm].presence
+      pcm = extract_pcm(params[:pcm])
       pcm = "\0".b if pcm.blank? && params[:learner_text].blank?
       result = SpokenTurn.call(
         user: Current.user, buffer: params.require(:buffer),
@@ -27,8 +27,19 @@ module Voice
       end
     rescue SpokenTurn::MissingBufferError
       redirect_to voice_session_path, alert: "Live editor buffer is required on every spoken coach turn."
+    rescue SpokenTurn::MissingTranscriptError
+      redirect_to voice_session_path, alert: "Spoken turn needs microphone audio (or a transcript). Allow the mic, record, then click Send."
     rescue Ai::Configuration::HostedLlmError, Ai::Lease::ConfigurationError => e
       redirect_to voice_session_path, alert: "Local coach unavailable: #{e.message}"
+    end
+
+    private
+
+    def extract_pcm(value)
+      return if value.blank?
+      return value.read if value.respond_to?(:read)
+
+      value.to_s.b
     end
   end
 end

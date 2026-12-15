@@ -9,11 +9,20 @@ class Voice::SessionsControllerTest < ActionDispatch::IntegrationTest
     get voice_session_path
     assert_response :success
     assert_select "h1", text: /Two Sum/
-    assert_select "[data-controller=code-editor]", count: 1
+    assert_select "[data-controller~=code-editor]", count: 1
+    assert_select "[data-controller~=voice-mic]", count: 1
     assert_select "[data-voice-editor=buffer]", count: 1
     assert_select "[data-voice-coach-panel=true]", count: 1
     assert_select "[data-voice-mic=start]", count: 1
+    assert_select "[data-voice-mic=start][data-action*='voice-mic#holdStart']", count: 1
+    assert_select "[data-voice-mic-target=pcm]", count: 1
     assert_select "[data-voice-transcript=readonly]", count: 1
+    assert_select ".voice-pane--editor", count: 1
+    assert_select ".voice-pane--coach", count: 1
+    assert_select ".voice-mic__disc", count: 1
+    assert_select ".voice-workspace__mode", text: /Local-only/
+    assert_select ".voice-coach__header h2", text: "F.R.I.D.A.Y."
+    assert_no_match(/Kerry Condon|MCU/, response.body)
     # Hard product constraint: no text chat composer in the coach panel.
     assert_select "[data-voice-coach-panel=true] textarea", count: 0
     assert_select "[data-voice-coach-panel=true] input[type=text]", count: 0
