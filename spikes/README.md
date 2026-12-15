@@ -11,7 +11,7 @@ Spike harnesses only — not Rails product chrome. Pass/fail:
 | Local PII redactor | cloud metrics | [`pii/`](pii/) |
 | CPU STT harness | cloud timings; homelab authoritative | [`stt/`](stt/) |
 | CPU TTS + barge-in | cloud stub/state; homelab Piper | [`tts/`](tts/) |
-| Transport / e2e budget | follow-up PR | — |
+| Transport + e2e budget | cloud harness; homelab WS/HTTPS | [`transport/`](transport/) |
 
 Rules: synthetic or openly licensed fixtures only; no paid APIs; pin versions +
 licenses; placeholders only (`<site>.local`, `192.0.2.x`, `<llm-endpoint>`,
