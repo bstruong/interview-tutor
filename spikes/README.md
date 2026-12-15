@@ -9,7 +9,8 @@ Spike harnesses only — not Rails product chrome. Pass/fail:
 | Fixtures | synthetic audio/text | [`fixtures/`](fixtures/) |
 | VAD + hangover | cloud unit/integration | [`vad/`](vad/) |
 | Local PII redactor | cloud metrics | [`pii/`](pii/) |
-| STT / TTS / transport / barge-in | follow-up PRs | — |
+| CPU STT harness | cloud timings; homelab authoritative | [`stt/`](stt/) |
+| TTS / transport / barge-in | follow-up PRs | — |
 
 Rules: synthetic or openly licensed fixtures only; no paid APIs; pin versions +
 licenses; placeholders only (`<site>.local`, `192.0.2.x`, `<llm-endpoint>`,
