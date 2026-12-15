@@ -10,9 +10,11 @@ TTS (Kokoro `bf_isabella`) is CPU-only and must **not** acquire
 ## Before mutate
 
 1. Confirm holder id (`GPU_LEASE_HOLDER_ID`) for this session
-2. Confirm env: `GPU_LEASE_NAME=<gpu-lease-name>`,
+2. Confirm env (operator-local `.env`, never commit): `GPU_LEASE_NAME=<gpu-lease-name>`,
    `GPU_LEASE_NAMESPACE=<gpu-lease-namespace>`,
-   `LLM_BASE_URL=http://<llm-endpoint>:8080/v1` (or https via trusted CA)
+   `GPU_LEASE_HOLDER_ID=<tutor-holder-id>`,
+   `LLM_BASE_URL=http://<llm-endpoint>:8080/v1` (or https via trusted CA).
+   TTS Kokoro `bf_isabella` stays on CPU and must not use the GPU lease.
 3. RBAC: lease **patch** + Deployment scale **subresource** only
 4. Do **not** restart the shared LLM mid-session
 
