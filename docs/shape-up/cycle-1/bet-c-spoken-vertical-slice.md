@@ -69,6 +69,7 @@ tests green (fixtures non-authoritative).
 
 ## Operator handoff (Homelab)
 
-Holder id; `<gpu-lease-name>` / `<gpu-lease-namespace>`; `<llm-endpoint>`;
+See [`bet-c-homelab-checklist.md`](./bet-c-homelab-checklist.md). Holder id;
+`<gpu-lease-name>` / `<gpu-lease-namespace>`; `<llm-endpoint>`;
 `<coach-preset-id>` + max_tokens decision; session scripts (not in git);
 trusted CA. Apply / lease / LLM-restart / sealed-secrets = operator only.

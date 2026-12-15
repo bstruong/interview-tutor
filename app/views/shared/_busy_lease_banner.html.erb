@@ -1,0 +1,7 @@
+<%# locals: signal (Ai::BusyLeaseSignal::Payload) — fail-closed wait, no steal %>
+<% if signal&.wait %>
+  <div role="status" data-busy-lease-kind="<%= signal.kind %>" class="mb-6 rounded border border-amber-700/40 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+    <p class="font-medium">Lease unavailable</p>
+    <p class="mt-1 opacity-90"><%= signal.message %></p>
+  </div>
+<% end %>
