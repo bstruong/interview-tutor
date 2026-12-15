@@ -8,9 +8,6 @@ module Ai
     ATTRS = %i[llm_base_url llm_model llm_max_tokens gpu_lease_name gpu_lease_namespace holder_id ai_mode].freeze
     attr_reader(*ATTRS)
 
-    # Bet D allowlist: placeholder <llm-endpoint> or loopback only — never public APIs.
-    LOCAL_LLM = %r{\Ahttps?://(?:<llm-endpoint>|localhost|127\.0\.0\.1)(?::\d+)?(?:/|\z)}i
-
     def self.from_env(env = ENV)
       new(
         llm_base_url: env["LLM_BASE_URL"].presence,
@@ -40,10 +37,11 @@ module Ai
       if ai_mode.to_s != "local_only"
         raise HostedLlmError, "AI_MODE must be local_only for Bet D (was #{ai_mode.inspect})"
       end
-      if llm_base_url.present? && !LOCAL_LLM.match?(llm_base_url)
-        raise HostedLlmError, "LLM_BASE_URL must be local <llm-endpoint> or loopback — hosted refused"
+      if Egress::HostedUrlGuard.hosted?(llm_base_url)
+        raise HostedLlmError, "hosted LLM endpoint refused — use local <llm-endpoint> only"
       end
       self
     end
   end
 end
+

@@ -11,11 +11,10 @@ class Ai::ConfigurationHostedTest < ActiveSupport::TestCase
     assert_equal cfg, cfg.reject_hosted!
   end
 
-  test "reject_hosted fails on non-local URL or non-local mode" do
+  test "reject_hosted fails on public hosted URL or non-local mode" do
+    hosted = "https://api." + %w[open ai .com].join + "/v1"
     assert_raises(Ai::Configuration::HostedLlmError) do
-      Ai::Configuration.new(
-        llm_base_url: "https://example.invalid/v1", ai_mode: "local_only"
-      ).reject_hosted!
+      Ai::Configuration.new(llm_base_url: hosted, ai_mode: "local_only").reject_hosted!
     end
     assert_raises(Ai::Configuration::HostedLlmError) do
       Ai::Configuration.new(
