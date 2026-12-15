@@ -1,0 +1,14 @@
+# Bet A spikes (Cycle 1)
+
+Spike harnesses only — not Rails product chrome. Pass/fail:
+[`docs/shape-up/cycle-1/bet-a-p0-spikes.md`](../docs/shape-up/cycle-1/bet-a-p0-spikes.md).
+
+| Spike | Tag | Path |
+| --- | --- | --- |
+| Mic + playback | cloud harness; homelab HTTPS/mic | [`mic-playback/`](mic-playback/) |
+| Fixtures | synthetic audio/text | [`fixtures/`](fixtures/) |
+| VAD / STT / TTS / transport / barge-in / PII | follow-up PRs | — |
+
+Rules: synthetic or openly licensed fixtures only; no paid APIs; pin versions +
+licenses; placeholders only (`<site>.local`, `192.0.2.x`, `<llm-endpoint>`,
+`<gpu-lease-name>`). Cloud agents never mutate shared GPU leases.

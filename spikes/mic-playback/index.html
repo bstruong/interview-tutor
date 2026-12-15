@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spike — mic + playback</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem}
+    #log{white-space:pre-wrap;background:#f4f4f4;padding:.75rem;font-size:.9rem}
+  </style>
+</head>
+<body>
+  <h1>Mic + playback spike</h1>
+  <p>Secure context required (HTTPS or localhost).
+    <button id="start" type="button">Start mic</button>
+    <button id="stop" type="button" disabled>Stop</button>
+    <button id="play" type="button" disabled>Play</button>
+    <button id="fix" type="button">Load fixture WAV</button>
+  </p>
+  <input id="file" type="file" accept="audio/wav,audio/*" hidden />
+  <pre id="log"></pre>
+  <script>
+  (()=>{
+    const logEl=document.getElementById("log");
+    const startBtn=document.getElementById("start");
+    const stopBtn=document.getElementById("stop");
+    const playBtn=document.getElementById("play");
+    const fileInput=document.getElementById("file");
+    let stream=null,ctx=null,proc=null,chunks=[],rate=48000;
+    const log=m=>{logEl.textContent+=m+"\n"};
+    const secure=()=>window.isSecureContext===true;
+    async function start(){
+      logEl.textContent="";
+      if(!secure()){log("FAIL: need HTTPS or localhost");return}
+      chunks=[];ctx=new AudioContext();rate=ctx.sampleRate;
+      stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+      const src=ctx.createMediaStreamSource(stream);
+      proc=ctx.createScriptProcessor(4096,1,1);
+      proc.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      src.connect(proc);proc.connect(ctx.destination);
+      startBtn.disabled=true;stopBtn.disabled=false;playBtn.disabled=true;
+      log("Recording @"+rate+" Hz…");
+    }
+    function stop(){
+      if(proc){proc.disconnect();proc=null}
+      if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+      startBtn.disabled=false;stopBtn.disabled=true;playBtn.disabled=!chunks.length;
+      const n=chunks.reduce((a,c)=>a+c.length,0);
+      log("Stopped samples="+n+" (~"+(n/rate).toFixed(2)+"s)");
+    }
+    function merge(){
+      const n=chunks.reduce((a,c)=>a+c.length,0),out=new Float32Array(n);let o=0;
+      for(const c of chunks){out.set(c,o);o+=c.length}return out;
+    }
+    async function play(){
+      if(!chunks.length)return;
+      if(!ctx||ctx.state==="closed")ctx=new AudioContext();
+      const data=merge(),buf=ctx.createBuffer(1,data.length,rate);
+      buf.copyToChannel(data,0);
+      const s=ctx.createBufferSource();s.buffer=buf;s.connect(ctx.destination);s.start();
+      log("Playing…");
+    }
+    async function loadFile(f){
+      const ab=await f.arrayBuffer();
+      if(!ctx||ctx.state==="closed")ctx=new AudioContext();
+      const d=await ctx.decodeAudioData(ab.slice(0)),ch=d.getChannelData(0);
+      chunks=[new Float32Array(ch)];rate=d.sampleRate;playBtn.disabled=false;
+      log("Fixture "+f.name+" samples="+ch.length+" rate="+rate);
+    }
+    startBtn.onclick=()=>start().catch(e=>log("mic error: "+e.message));
+    stopBtn.onclick=stop;
+    playBtn.onclick=()=>play().catch(e=>log("play error: "+e.message));
+    document.getElementById("fix").onclick=()=>fileInput.click();
+    fileInput.onchange=()=>{const f=fileInput.files&&fileInput.files[0];if(f)loadFile(f).catch(e=>log("fixture: "+e.message))};
+    log(secure()?"Secure context OK.":"Not secure — mic will fail.");
+  })();
+  </script>
+</body>
+</html>
