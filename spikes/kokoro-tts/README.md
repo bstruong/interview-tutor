@@ -41,7 +41,9 @@ pip install -r spikes/kokoro-tts/requirements.txt
 mkdir -p spikes/kokoro-tts/models
 # Download kokoro-v1.0.onnx + voices-v1.0.bin (kokoro-onnx model-files-v1.1) into models/
 
-python3 spikes/kokoro-tts/voice_ab.py --stub   # CI/cloud plumbing
+python3 spikes/kokoro-tts/test_chunk_synth.py
+python3 spikes/kokoro-tts/chunk_synth.py --stub   # sentence chunks, bf_isabella
+python3 spikes/kokoro-tts/voice_ab.py --stub   # CI/cloud A/B plumbing
 ONNX_PROVIDER=CPUExecutionProvider python3 spikes/kokoro-tts/voice_ab.py \
   --model spikes/kokoro-tts/models/kokoro-v1.0.onnx \
   --voices spikes/kokoro-tts/models/voices-v1.0.bin \
