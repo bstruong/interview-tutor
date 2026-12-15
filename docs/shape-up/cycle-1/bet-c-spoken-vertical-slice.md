@@ -1,10 +1,10 @@
 # Bet C — One spoken Local-only vertical slice
 
-**Proposed pitch** · Small Batch (1–3 agent-days Cloud; Homelab at check-ins) ·
-Cycle 1  
+**Bet** (Brian LGTM 2026-12-15 America/Los_Angeles) · Small Batch (1–3
+agent-days Cloud; Homelab at check-ins) · Cycle 1  
 **Unblocked by:** Bet A **GO** (voice + local PII) **and** Bet B **GO** (lease +
-LLM stream). Not a bet until Brian edits/approves. Personal / non-monetized;
-legal neural presets only — no MCU likeness cloning.
+LLM stream). Personal / non-monetized; legal neural presets only — no MCU
+likeness cloning.
 
 ## Problem
 
@@ -67,7 +67,7 @@ One spoken Local-only answer on private infra; attempt persisted; PCM
 discarded; lease released; busy fail-closed; visible coach `content`; Cloud
 tests green (fixtures non-authoritative).
 
-## Operator handoff (when bet)
+## Operator handoff (Homelab)
 
 Holder id; `<gpu-lease-name>` / `<gpu-lease-namespace>`; `<llm-endpoint>`;
 `<coach-preset-id>` + max_tokens decision; session scripts (not in git);
