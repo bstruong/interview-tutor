@@ -1,0 +1,30 @@
+# Bet B — Homelab operator checklist
+
+**cloud** drafts this; **homelab** fills it. Placeholders only — never commit
+real hostnames, lease names, or secrets. Operator session scripts stay
+**out of public git**.
+
+TTS (Kokoro `bf_isabella`) is CPU-only and must **not** acquire
+`<gpu-lease-name>`.
+
+## Before mutate
+
+1. Confirm holder id (`GPU_LEASE_HOLDER_ID`) for this session
+2. Confirm env: `GPU_LEASE_NAME=<gpu-lease-name>`,
+   `GPU_LEASE_NAMESPACE=<gpu-lease-namespace>`,
+   `LLM_BASE_URL=http://<llm-endpoint>:8080/v1` (or https via trusted CA)
+3. RBAC: lease **patch** + Deployment scale **subresource** only
+4. Do **not** restart the shared LLM mid-session
+
+## Run (human-only)
+
+1. Begin / CAS acquire `<gpu-lease-name>` — fail closed if busy or foreign
+2. Stream `POST <llm-endpoint>/v1/chat/completions` into tutor chat turn
+3. Heartbeat while held
+4. End / release; confirm holder cleared
+5. Busy vs foreign: expect clear signal; **never steal**
+
+## Latency / quality notes
+
+Fill [`bet-b-latency-notes.md`](./bet-b-latency-notes.md). Homelab numbers are
+authoritative; Cloud fixture timings are non-authoritative.
