@@ -14,17 +14,17 @@ code — before more product appetite.
 **Status (2026-12-15):** Bet A **done / GO** (voice + local PII; Kokoro
 **`bf_isabella`** default, alt `bf_emma`; Piper not practice path). Bet B
 **done / GO** (lease + LLM stream; busy fail-closed). Bet C **done / GO**
-(spoken Local-only vertical slice). **Bet D** — **draft** typing coach smoke
-for Brian to bet / edit / drop. TTS stays on CPU and does **not** use
-`<gpu-lease-name>` when voice is used.
+(spoken Local-only vertical slice). **Bet D** — **Bet** (Brian LGTM); Cloud
+build in flight. TTS stays on CPU and does **not** use `<gpu-lease-name>`
+when voice is used.
 
 ## Brian — decide
 
 1. **Bet A** — **done / GO**  
 2. **Bet B** — **done / GO**  
 3. **Bet C** — **done / GO**  
-4. **Bet D** ([typing coach smoke](./bet-d-typing-coach-smoke.md)) — approve,
-   edit, or drop; confirm **Small Batch**  
+4. **Bet D** ([typing coach smoke](./bet-d-typing-coach-smoke.md)) — **Bet**
+   (Brian LGTM); Small Batch Cloud build  
 5. Cap ≤2 in flight; circuit breaker: no auto-extend  
 6. Shared GPU lease / LLM wake-mutate: **human-run only** (morning/evening);
    never restart the shared LLM mid-session  
@@ -44,10 +44,10 @@ operator session scripts (not in git); trusted CA for
 | **A** | [Voice + local PII spikes](./bet-a-p0-spikes.md) | Small Batch | **Done / GO** |
 | **B** | [S1 lease + LLM chat](./bet-b-s1-lease-llm-chat.md) | Small Batch | **Done / GO** |
 | **C** | [Spoken Local-only vertical slice](./bet-c-spoken-vertical-slice.md) | Small Batch | **Done / GO** |
-| **D** | [Typing coach smoke (easy DSA)](./bet-d-typing-coach-smoke.md) | Small Batch | **Draft** — Brian decide |
+| **D** | [Typing coach smoke (easy DSA)](./bet-d-typing-coach-smoke.md) | Small Batch | **Bet** (Brian LGTM) |
 
-**Gate A → B → C:** cleared. **Gate A+B+C → D:** draft kill/go before more
-coding/product investment. Homelab lease mutate stays human-run.
+**Gate A → B → C:** cleared. **Gate A+B+C → D:** **Bet** — Cloud build;
+Homelab lease mutate stays human-run.
 
 **Why Bet D now:** spoken path is GO; Brian needs a typed DSA + tutor chat
 feel test (live buffer on every coach turn; no runner) before sandbox /

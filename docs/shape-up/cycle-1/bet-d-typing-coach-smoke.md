@@ -1,6 +1,7 @@
 # Bet D — Typing coach smoke (easy DSA)
 
-**Draft** · Small Batch (1–3 agent-days Cloud; Homelab at check-ins) · Cycle 1  
+**Bet** (Brian LGTM 2026-12-15 America/Los_Angeles) · Small Batch (1–3
+agent-days Cloud; Homelab at check-ins) · Cycle 1  
 **Unblocked by:** Bet A **GO** · Bet B **GO** · Bet C **GO**. Personal /
 non-monetized. Voice optional for this smoke — typing is the kill/go gate.
 
@@ -93,7 +94,8 @@ or allowed on this appetite.
 
 ## Operator handoff (Homelab)
 
-Holder id; `<gpu-lease-name>` / `<gpu-lease-namespace>`; `<llm-endpoint>`;
+See [`bet-d-homelab-checklist.md`](./bet-d-homelab-checklist.md). Holder id;
+`<gpu-lease-name>` / `<gpu-lease-namespace>`; `<llm-endpoint>`;
 `<coach-preset-id>` + max_tokens decision; session scripts (not in git);
 trusted CA for `https://interview-tutor.<site>.local` if Homelab HTTPS.
 Apply / lease / LLM-restart / sealed-secrets = operator only.
