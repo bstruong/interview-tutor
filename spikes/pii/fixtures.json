@@ -1,0 +1,32 @@
+[
+  {
+    "id": "email-phone",
+    "text": "You can reach me at alex.learner@example.invalid or 555-010-1234.",
+    "must_absent": ["alex.learner@example.invalid", "555-010-1234"],
+    "expect_kinds": ["email", "phone"]
+  },
+  {
+    "id": "company-spoken",
+    "text": "At Acme Corp I led a team; before that Globex Inc was my first job.",
+    "must_absent": ["Acme Corp", "Globex Inc"],
+    "expect_kinds": ["company"]
+  },
+  {
+    "id": "url-clean",
+    "text": "I shipped docs at https://example.invalid/docs last quarter.",
+    "must_absent": ["https://example.invalid/docs"],
+    "expect_kinds": ["url"]
+  },
+  {
+    "id": "clean",
+    "text": "I improved latency by caching the session transcript locally.",
+    "must_absent": [],
+    "expect_kinds": []
+  },
+  {
+    "id": "mixed",
+    "text": "Email jordan@example.invalid about Initech and call +1 (555) 010-9999.",
+    "must_absent": ["jordan@example.invalid", "Initech", "555) 010-9999", "555-010-9999"],
+    "expect_kinds": ["email", "phone", "company"]
+  }
+]
