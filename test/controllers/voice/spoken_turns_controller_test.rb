@@ -38,9 +38,23 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-voice-coach-panel=true] textarea", count: 0
     assert_select "[data-voice-coach-state=speaking]"
     assert_select "[data-voice-tts-chunks]"
+    assert_select ".voice-pane--coach"
     user = @transport.last_body[:messages].find { |m| m[:role] == "user" }[:content]
     assert_includes user, "<<live_editor_buffer>>"
     assert_equal 512, @transport.last_body[:max_tokens]
+    assert_equal 1, PracticeAttempt.where(user: User.take).count
+  end
+
+  test "create accepts uploaded pcm audio blob" do
+    Tempfile.create([ "turn", ".webm" ]) do |file|
+      file.binmode
+      file.write("\0\1\2\3".b)
+      file.rewind
+      pcm = Rack::Test::UploadedFile.new(file.path, "audio/webm")
+      post voice_spoken_turns_path, params: { buffer: "def two_sum\nend", pcm: }
+    end
+    assert_response :success
+    assert_match(/Lead with impact/, response.body)
     assert_equal 1, PracticeAttempt.where(user: User.take).count
   end
 
