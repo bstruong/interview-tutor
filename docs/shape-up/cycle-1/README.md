@@ -14,9 +14,8 @@ right voice-only coach — mic + read-only transcript; **no** text chat) —
 **`bf_isabella`** default, alt `bf_emma`; Piper not practice path). Bet B
 **done / GO** (lease + LLM stream; busy fail-closed). Bet C **done / GO**
 (spoken Local-only vertical slice). Bet D **Cloud shipped** (#36–#42);
-typing-chat-as-product rejected → **Bet E** **Draft / Unbet** (voice
-workspace + UI mock; no build until LGTM). TTS stays on CPU and does **not**
-use `<gpu-lease-name>`.
+typing-chat-as-product rejected → **Bet E** — **Bet** (Brian LGTM); Cloud
+build in flight. TTS stays on CPU and does **not** use `<gpu-lease-name>`.
 
 ## Brian — decide
 
@@ -26,8 +25,8 @@ use `<gpu-lease-name>`.
 4. **Bet D** ([typing coach smoke](./bet-d-typing-coach-smoke.md)) — Cloud
    **shipped**; product reshape → Bet E  
 5. **Bet E** ([voice workspace](./bet-e-voice-workspace.md) ·
-   [UI mock](./bet-e-voice-workspace-mock.jpg)) — approve / edit / drop;
-   confirm **Small Batch** (**Draft / Unbet** — no build until LGTM)  
+   [UI mock](./bet-e-voice-workspace-mock.jpg)) — **Bet** (Brian LGTM);
+   Small Batch Cloud build  
 6. Cap ≤2 in flight; circuit breaker: no auto-extend  
 7. Shared GPU lease / LLM wake-mutate: **human-run only** (morning/evening);
    never restart the shared LLM mid-session  
@@ -48,10 +47,10 @@ operator session scripts (not in git); trusted CA for
 | **B** | [S1 lease + LLM chat](./bet-b-s1-lease-llm-chat.md) | Small Batch | **Done / GO** |
 | **C** | [Spoken Local-only vertical slice](./bet-c-spoken-vertical-slice.md) | Small Batch | **Done / GO** |
 | **D** | [Typing coach smoke (easy DSA)](./bet-d-typing-coach-smoke.md) | Small Batch | **Cloud shipped**; reshape → E |
-| **E** | [Voice workspace (editor + spoken coach)](./bet-e-voice-workspace.md) | Small Batch | **Draft / Unbet** — Brian decide |
+| **E** | [Voice workspace (editor + spoken coach)](./bet-e-voice-workspace.md) | Small Batch | **Bet** (Brian LGTM) |
 
-**Gate A → B → C → D Cloud:** cleared. **Gate → E:** draft kill/go for
-voice+editor (no text chat). Homelab lease mutate stays human-run.
+**Gate A → B → C → D Cloud:** cleared. **Gate → E:** **Bet** — Cloud build;
+Homelab lease mutate stays human-run.
 
 **Why Bet E now:** C = spoken without editor; D = editor+buffer without
 voice — typing chat alone is not the product. E composes them before
