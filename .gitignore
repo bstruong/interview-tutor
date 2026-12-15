@@ -47,4 +47,5 @@
 /spikes/**/models/
 /spikes/**/*.{wav,onnx,bin}
 /spikes/**/.cache/
+/spikes/**/.venv/
 __pycache__/
