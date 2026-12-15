@@ -10,6 +10,8 @@ module Ai
 
     DEFAULT_MAX_TOKENS = 512
 
+    attr_reader :max_tokens
+
     def initialize(base_url:, model:, transport:, max_tokens: DEFAULT_MAX_TOKENS)
       @base_url = base_url.to_s.delete_suffix("/")
       @model, @transport = model, transport

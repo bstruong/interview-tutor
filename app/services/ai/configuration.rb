@@ -3,7 +3,9 @@
 module Ai
   # Env-backed LLM + GPU lease settings. Placeholders only in git.
   class Configuration
-    ATTRS = %i[llm_base_url llm_model llm_max_tokens gpu_lease_name gpu_lease_namespace holder_id].freeze
+    class HostedLlmError < Lease::ConfigurationError; end
+
+    ATTRS = %i[llm_base_url llm_model llm_max_tokens gpu_lease_name gpu_lease_namespace holder_id ai_mode].freeze
     attr_reader(*ATTRS)
 
     def self.from_env(env = ENV)
@@ -13,7 +15,8 @@ module Ai
         llm_max_tokens: (env["LLM_MAX_TOKENS"].presence || ChatClient::DEFAULT_MAX_TOKENS).to_i,
         gpu_lease_name: env["GPU_LEASE_NAME"].presence,
         gpu_lease_namespace: env["GPU_LEASE_NAMESPACE"].presence,
-        holder_id: env["GPU_LEASE_HOLDER_ID"].presence
+        holder_id: env["GPU_LEASE_HOLDER_ID"].presence,
+        ai_mode: env["AI_MODE"].presence || "local_only"
       )
     end
 
@@ -27,6 +30,16 @@ module Ai
 
     def require_llm!
       raise Lease::ConfigurationError, "missing llm_base_url" if llm_base_url.blank?
+      self
+    end
+
+    def reject_hosted!
+      if ai_mode.to_s != "local_only"
+        raise HostedLlmError, "AI_MODE must be local_only for Bet D (was #{ai_mode.inspect})"
+      end
+      if Egress::HostedUrlGuard.hosted?(llm_base_url)
+        raise HostedLlmError, "hosted LLM endpoint refused — use local <llm-endpoint> only"
+      end
       self
     end
   end
