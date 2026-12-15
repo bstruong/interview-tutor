@@ -1,0 +1,13 @@
+# https://github.com/evilmartians/lefthook
+pre-commit:
+  parallel: false
+  commands:
+    public-denylist:
+      run: bash scripts/check-public-denylist.sh
+    gitleaks:
+      run: |
+        if command -v gitleaks >/dev/null 2>&1; then
+          gitleaks protect --staged --config .gitleaks.toml --verbose
+        else
+          echo "WARNING: gitleaks not installed; skipping local secret scan (CI will still run it)"
+        fi

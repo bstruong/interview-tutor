@@ -1,0 +1,58 @@
+# Generic patterns that must not appear in this PUBLIC repository.
+# Keep this file free of private lab inventory. Maintainers may add a gitignored
+# overlay at config/public-denylist.local.yml for environment-specific tokens.
+#
+# Placeholders that ARE allowed in docs: <site>, <site>.local, 192.0.2.x,
+# <llm-endpoint>, <gpu-lease-name>, <gpu-lease-namespace>, <app-namespace>,
+# example.invalid
+
+version: 1
+
+patterns:
+  - id: rfc1918-10
+    description: Private IPv4 10.0.0.0/8
+    regex: '\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b'
+
+  - id: rfc1918-172
+    description: Private IPv4 172.16.0.0/12
+    regex: '\b172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b'
+
+  - id: rfc1918-192-168
+    description: Private IPv4 192.168.0.0/16
+    regex: '\b192\.168\.\d{1,3}\.\d{1,3}\b'
+
+  - id: link-local
+    description: Link-local IPv4 169.254.0.0/16
+    regex: '\b169\.254\.\d{1,3}\.\d{1,3}\b'
+
+  - id: cg-nat
+    description: Shared CGNAT 100.64.0.0/10 (often overlay VPN addressing)
+    regex: '\b100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b'
+
+  - id: home-absolute-path
+    description: Absolute home-directory paths
+    regex: '(?i)/(?:home|Users)/[A-Za-z0-9._-]+/'
+
+  - id: appdata-mnt
+    description: Homelab-style appdata mount paths
+    regex: '(?i)/mnt/appdata\b'
+
+  - id: consumer-gpu-sku
+    description: Consumer GPU product SKUs
+    regex: '(?i)\b(?:RTX|GTX)\s*\d{3,4}\b'
+
+  - id: ryzen-sku
+    description: Specific CPU product SKUs
+    regex: '(?i)\bRyzen\s*\d\s*\d{3,4}\b'
+
+  - id: pem-private-key
+    description: PEM private key header
+    regex: '-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'
+
+# Literal substrings (case-insensitive). Prefer generic operational leaks.
+# Do not put private host/service names here — use public-denylist.local.yml.
+literals:
+  - "BEGIN OPENSSH PRIVATE KEY"
+  - "aws_secret_access_key"
+  - "xoxb-"
+  - "xoxp-"
