@@ -1,0 +1,34 @@
+# frozen_string_literal: true
+
+module Voice
+  class SpokenTurnsController < ApplicationController
+    def create
+      @problem = Typing::ProblemFixture.default
+      stack = Typing::LocalStack.build
+      pcm = params[:pcm].presence
+      pcm = "\0".b if pcm.blank? && params[:learner_text].blank?
+      result = SpokenTurn.call(
+        user: Current.user, buffer: params.require(:buffer),
+        selection: params[:selection], cursor: params[:cursor],
+        learner_text: params[:learner_text].presence, pcm:,
+        lease_session: stack.lease_session, chat_client: stack.chat_client,
+        tts: KokoroTts.stub, problem: @problem
+      )
+      @buffer = params[:buffer]
+      @learner_text = result.learner_text
+      @tts_chunks = result.tts_chunks
+      if result.status == :busy
+        @busy_signal = result.busy_signal
+        render "voice/sessions/show", status: :service_unavailable
+      else
+        @coach_text = result.coach_text
+        @coach_speaking = true
+        render "voice/sessions/show"
+      end
+    rescue SpokenTurn::MissingBufferError
+      redirect_to voice_session_path, alert: "Live editor buffer is required on every spoken coach turn."
+    rescue Ai::Configuration::HostedLlmError, Ai::Lease::ConfigurationError => e
+      redirect_to voice_session_path, alert: "Local coach unavailable: #{e.message}"
+    end
+  end
+end

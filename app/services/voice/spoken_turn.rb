@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+module Voice
+  # One spoken coach turn: STT/stub → PII scrub → lease/LLM with live buffer → persist text, discard PCM.
+  class SpokenTurn
+    class MissingBufferError < StandardError; end
+    class MissingTranscriptError < StandardError; end
+    class MaxTokensError < StandardError; end
+
+    Result = Data.define(:status, :learner_text, :coach_text, :busy_signal, :messages, :attempt, :tts_chunks)
+
+    SYSTEM = <<~TEXT.squish
+      You are Interview Tutor's voice coach. Speak concise feedback, hints,
+      advice, and explanations on the learner's live editor buffer. Do not
+      claim you executed the code. Original coaching only.
+    TEXT
+
+    def self.call(**) = new(**).call
+
+    def initialize(user:, buffer:, lease_session:, chat_client:,
+                   learner_text: nil, pcm: nil, selection: nil, cursor: nil,
+                   stt: StubStt.new, tts: nil, problem: Typing::ProblemFixture.default)
+      @user, @buffer, @lease_session, @chat_client = user, buffer.to_s, lease_session, chat_client
+      @learner_text, @pcm, @selection, @cursor = learner_text, pcm, selection.presence, cursor
+      @stt, @tts, @problem = stt, tts, problem
+    end
+
+    def call
+      raise MissingBufferError, "live editor buffer required on every spoken coach turn" if @buffer.blank?
+      tokens = @chat_client.max_tokens
+      raise MaxTokensError, "max_tokens must be >= 512 (got #{tokens})" if tokens.to_i < 512
+
+      raw = resolve_transcript!
+      scrubbed = PiiScrub.call(raw).text
+      raise MissingTranscriptError, "spoken transcript required" if scrubbed.blank?
+
+      messages = build_messages(scrubbed)
+      turn = Ai::ChatTurn.new(lease_session: @lease_session, chat_client: @chat_client)
+      coach = turn.run!(messages:)
+      chunks = @tts ? @tts.synthesize(coach) : []
+      attempt = Practice::RecordAttempt.call(user: @user, learner_text: scrubbed, coach_text: coach, pcm: @pcm)
+      Result.new(status: :ok, learner_text: scrubbed, coach_text: coach, busy_signal: nil,
+                 messages:, attempt:, tts_chunks: chunks)
+    rescue Ai::Lease::BusyError, Ai::Lease::ForeignHolderError => e
+      Result.new(status: :busy, learner_text: scrubbed, coach_text: nil,
+                 busy_signal: Ai::BusyLeaseSignal.from_error(e), messages:, attempt: nil, tts_chunks: [])
+    end
+
+    private
+
+    def resolve_transcript!
+      return @learner_text.to_s if @learner_text.present?
+      raise MissingTranscriptError, "spoken transcript or pcm required" if @pcm.nil?
+      @stt.transcribe(@pcm)
+    end
+
+    def build_messages(scrubbed)
+      context = +"<<live_editor_buffer>>\n#{@buffer}\n<</live_editor_buffer>>"
+      context << "\n<<selection>>\n#{@selection}\n<</selection>>" if @selection
+      context << "\n<<cursor>>#{@cursor}<</cursor>>" unless @cursor.nil? || @cursor.to_s.empty?
+
+      user = +"# #{@problem.title}\n#{@problem.statement}\n\n#{context}\n\nLearner (spoken): #{scrubbed}"
+      [ { role: "system", content: SYSTEM }, { role: "user", content: user } ]
+    end
+  end
+end

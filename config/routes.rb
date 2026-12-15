@@ -7,6 +7,11 @@ Rails.application.routes.draw do
     resources :coach_turns, only: :create
   end
 
+  namespace :voice do
+    resource :session, only: :show
+    resources :spoken_turns, only: :create
+  end
+
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   get "up" => "rails/health#show", as: :rails_health_check
 

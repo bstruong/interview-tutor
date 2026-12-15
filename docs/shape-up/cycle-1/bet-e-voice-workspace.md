@@ -1,7 +1,7 @@
 # Bet E — Voice workspace (editor + spoken coach)
 
-**Draft / Unbet** · Small Batch (1–3 agent-days Cloud; Homelab at check-ins) ·
-Cycle 1  
+**Bet** (Brian LGTM 2026-12-15 America/Los_Angeles) · Small Batch (1–3
+agent-days Cloud; Homelab at check-ins) · Cycle 1  
 **Unblocked by:** A/B/C **GO** · D Cloud **shipped** (#36–#42). Personal /
 non-monetized; legal neural presets only.
 
@@ -91,7 +91,9 @@ composer, or sandbox on this appetite.
 
 ## Operator handoff (Homelab)
 
-Holder id; `<gpu-lease-name>` / ns; `<llm-endpoint>`; `<coach-preset-id>` +
-max_tokens; session scripts (not in git); trusted CA. Apply / lease /
-LLM-restart / sealed-secrets = operator only. Cloud agents must **not**
-mutate GPU lease or hit Homelab LLM.
+See [`bet-e-homelab-checklist.md`](./bet-e-homelab-checklist.md). Holder id;
+`<gpu-lease-name>` / `<gpu-lease-namespace>`; `<llm-endpoint>`;
+`<coach-preset-id>` + max_tokens decision; session scripts (not in git);
+trusted CA for `https://interview-tutor.<site>.local` if Homelab HTTPS.
+Apply / lease / LLM-restart / sealed-secrets = operator only. Cloud agents
+must **not** mutate GPU lease or hit Homelab LLM.
