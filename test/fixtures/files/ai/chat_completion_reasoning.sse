@@ -1,0 +1,6 @@
+data: {"choices":[{"delta":{"reasoning_content":"thinking..."}}]}
+data: {"choices":[{"delta":{"reasoning_content":" more"}}]}
+data: {"choices":[{"delta":{"content":"Lead"}}]}
+data: {"choices":[{"delta":{"content":" with"}}]}
+data: {"choices":[{"delta":{"content":" impact."}}]}
+data: [DONE]
