@@ -7,66 +7,58 @@ agent-days or Big Batch full cycle; ≤2 bets; hard stop; Cloud/Homelab separate
 **Steer (2026-12-15):** Spike focus = **voice loop + local PII redaction**.
 Hosted-LLM graders / hosted call path / spend caps wait until voice is proven.
 
-**Voice gate (2026-12-15):** Bet A voice subjective **GO**. Default practice TTS:
-Kokoro **`bf_isabella`** (en-gb) on CPU; optional alternate `bf_emma`. Piper is
-not the practice voice path. Bet B **unblocked on voice** and **bet** (Brian
-LGTM); TTS does **not** use `<gpu-lease-name>`. Remaining A Homelab items (e2e
-p50, HTTPS/mic, etc.) still fill at check-ins — waiting does not extend B.
+**Status (2026-12-15):** Bet A **done / GO** (voice + local PII; Kokoro
+**`bf_isabella`** default, alt `bf_emma`; Piper not practice path). Bet B
+**done / GO** (lease + LLM stream; busy fail-closed). **Bet C** is a
+**proposed pitch only** — not bet until Brian approves. TTS stays on CPU and
+does **not** use `<gpu-lease-name>`.
 
 ## Brian — decide
 
-1. **Bet A** (voice GO) — keep filling remaining Homelab measurements; optional
-   reshape notes only  
-2. **Bet B**: **bet** (Brian LGTM 2026-12-15) — execute
-   [lease + LLM chat](./bet-b-s1-lease-llm-chat.md)  
-3. Confirm Bet B **Small Batch** (or promote with reason)  
-4. Cap at these two — no S2–S5 product chrome / Hybrid hosted path this flight  
-5. Circuit breaker: no auto-extend  
+1. **Bet A** — **done / GO**  
+2. **Bet B** — **done / GO**  
+3. **Bet C** ([spoken Local-only vertical slice](./bet-c-spoken-vertical-slice.md)):
+   approve, edit, or drop as next Small Batch  
+4. Confirm Bet C **Small Batch** (or split C1/C2 if appetite too tight)  
+5. Cap ≤2 in flight; circuit breaker: no auto-extend  
 6. Shared GPU lease / LLM wake-mutate: **human-run only** (morning/evening);
    never restart the shared LLM mid-session  
-7. **Bet B vs A:** voice subjective gate **GO** (Homelab 2026-12-15): default
-   practice TTS Kokoro `bf_isabella` (`en-gb`), alt `bf_emma`; Piper not the
-   practice path. Bet B **unblocked on voice** and in flight. Remaining A items
-   (e2e p50, HTTPS/mic, etc.) still fill on Homelab. Homelab lease mutate stays
-   human-run only; Cloud lease FSM + streaming chat proceed under B.
+7. Coach preset: `max_tokens ≥ 512` **or** non-reasoning `<coach-preset-id>`
+   so streams are not empty (Bet B Homelab note)
 
 **Operator handoff (Homelab):** holder id; `<gpu-lease-name>` /
-`<gpu-lease-namespace>`; `<llm-endpoint>` via env; operator session scripts (not
-in git); trusted CA for `https://interview-tutor.<site>.local`;
-apply/lease/LLM-restart/sealed-secrets = operator only. No secrets here.
+`<gpu-lease-namespace>`; `<llm-endpoint>` via env; `<coach-preset-id>`;
+operator session scripts (not in git); trusted CA for
+`https://interview-tutor.<site>.local`; apply/lease/LLM-restart/sealed-secrets
+= operator only. No secrets here.
 
-## Slate (≤2 bets)
+## Slate (≤2 bets in flight)
 
-| Bet | Pitch | Appetite | Why |
+| Bet | Pitch | Appetite | Status |
 | --- | --- | --- | --- |
-| **A** | [Voice + local PII spikes](./bet-a-p0-spikes.md) | Small Batch | **GO** on voice; remaining Homelab fills |
-| **B** | [S1 lease + LLM chat](./bet-b-s1-lease-llm-chat.md) | Small Batch | **Bet** — critical path; unblocked by A voice |
+| **A** | [Voice + local PII spikes](./bet-a-p0-spikes.md) | Small Batch | **Done / GO** |
+| **B** | [S1 lease + LLM chat](./bet-b-s1-lease-llm-chat.md) | Small Batch | **Done / GO** |
+| **C** | [Spoken Local-only vertical slice](./bet-c-spoken-vertical-slice.md) | Small Batch | **Proposed pitch** — not bet until Brian approves |
 
-**Gate A → B:** Bet A pass = measured turn-latency within budget **and** Brian
-subjective voice-quality sign-off **and** local redactor recall/precision/latency
-pass. **Voice quality (2026-12-15):** signed off — Kokoro `bf_isabella` default;
-Bet B unblocked on voice and bet. Still complete A’s remaining Homelab
-measurements; they do not block B’s Cloud FSM work.
+**Gate A → B:** cleared. **Gate A+B → C:** A and B GO unblock wiring one spoken
+turn; C still waits on Brian’s bet.
 
-**Why not full P1 (S1–S5):** spoken-answer done-when assumed a longer appetite.
-Two Small Batches fit the cap; S2–S5 wait for cool-down reshape.
+**Why not full P1 (S2–S5 chrome):** spoken-answer done-when fits one Small Batch
+vertical slice; S2–S5 product chrome and Hybrid wait for cool-down reshape.
 
-## Deferred until voice is proven
+## Deferred (needs explicit later bet)
 
-Do **not** pitch until Bet A’s gate above clears (or Brian explicitly re-bets).
-Voice is cleared for Bet B; items below still wait for a later hosted pitch:
+Voice gate cleared; do **not** open these inside Bet C:
 
 - Hosted-LLM graders / dual-judge scoring drift  
 - Hosted-model call path through egress proxy  
 - Hosted spend caps / budget runaway controls  
 
-**Why:** Hybrid quality and score calibration are useless if the local voice loop
-fails the feel test; prove STT/TTS/turn latency + local redaction first.
-Local redaction fixtures stay **in** Bet A; only the live hosted call + caps
-move out.
+**Why:** Hybrid quality and score calibration wait for an explicit hosted pitch;
+local redaction stays in A; live hosted call + caps stay out of C.
 
 ## Not in cycle
 
-S2–S5 product chrome · full P1 spoken done-when · Hybrid hosted path · mastery ·
-coding · cloud STT/TTS · second GPU LLM · restarting shared LLM mid-session.
+S2–S5 product chrome · Hybrid hosted path · mastery · coding · cloud STT/TTS ·
+second GPU LLM · restarting shared LLM mid-session · MCU voice cloning.
 **Rabbit holes:** UI polish, barge-in perfectionism, undeclared third bets.
