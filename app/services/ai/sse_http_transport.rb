@@ -5,7 +5,7 @@ require "net/http"
 require "uri"
 
 module Ai
-  # Streams SSE from a local OpenAI-compatible endpoint. Injectable for CI fixtures.
+  # Streams SSE from a local chat-completions endpoint. Injectable for CI fixtures.
   class SseHttpTransport
     def post_sse(url, body)
       uri = URI(url)

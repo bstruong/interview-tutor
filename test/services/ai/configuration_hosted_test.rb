@@ -11,12 +11,16 @@ class Ai::ConfigurationHostedTest < ActiveSupport::TestCase
     assert_equal cfg, cfg.reject_hosted!
   end
 
-  test "reject_hosted fails on hosted URL or non-local mode" do
+  test "reject_hosted fails on non-local URL or non-local mode" do
     assert_raises(Ai::Configuration::HostedLlmError) do
-      Ai::Configuration.new(llm_base_url: "https://api.openai.com/v1", ai_mode: "local_only").reject_hosted!
+      Ai::Configuration.new(
+        llm_base_url: "https://example.invalid/v1", ai_mode: "local_only"
+      ).reject_hosted!
     end
     assert_raises(Ai::Configuration::HostedLlmError) do
-      Ai::Configuration.new(llm_base_url: "http://<llm-endpoint>:8080/v1", ai_mode: "hybrid").reject_hosted!
+      Ai::Configuration.new(
+        llm_base_url: "http://<llm-endpoint>:8080/v1", ai_mode: "hybrid"
+      ).reject_hosted!
     end
   end
 
