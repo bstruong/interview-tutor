@@ -1,6 +1,6 @@
 # Pitch 1 — Local voice loop vertical slice
 
-**Cycle 1 bet.** Appetite: **3 weeks** (week 1 = P0 spikes; weeks 2–3 = S1–S5).
+**Cycle 1 bet.** Appetite: see [`README.md`](README.md) (**2 weeks + short cool-down**; Brian re-shapes vs locked cycle — earlier draft said 3 weeks).
 
 ## Problem
 
@@ -27,7 +27,7 @@ Hosted egress; multi-question curriculum; answer bank; Cloud-assisted mode; extr
 
 ## Circuit breaker
 
-At end of week 3: either (a) one real practice answer works end-to-end under Local only, or (b) stop and reshape — do **not** quietly add a week. Partial scopes may ship if independently done.
+At appetite end: either (a) one real practice answer works end-to-end under Local only, or (b) stop and reshape — do **not** quietly extend. Partial scopes may ship if independently done.
 
 ## Done-when
 
