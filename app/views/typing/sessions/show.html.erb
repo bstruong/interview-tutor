@@ -7,17 +7,26 @@
     <p class="text-base leading-relaxed opacity-90"><%= @problem.statement %></p>
   </header>
 
-  <section aria-label="Solution editor" class="space-y-2">
-    <label for="typing-buffer" class="block text-sm font-medium">Your solution</label>
-    <textarea
-      id="typing-buffer"
-      name="buffer"
-      rows="14"
-      class="w-full font-mono text-sm rounded border border-gray-300 bg-white p-3 shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
-      data-typing-editor="buffer"
-      spellcheck="false"
-    ><%= @problem.starter %></textarea>
-    <p class="text-xs opacity-60">Coach turns will include this live buffer. CodeMirror lands next.</p>
+  <section
+    aria-label="Solution editor"
+    class="space-y-2"
+    data-controller="code-editor"
+    data-code-editor-doc-value="<%= @problem.starter %>"
+  >
+    <div class="flex items-baseline justify-between gap-3">
+      <label class="block text-sm font-medium">Your solution</label>
+      <p class="text-xs opacity-60" data-code-editor-target="status">Loading editor…</p>
+    </div>
+
+    <div
+      data-code-editor-target="host"
+      class="min-h-[16rem] rounded border border-gray-300 bg-white shadow-sm overflow-hidden [&_.cm-editor]:min-h-[16rem] [&_.cm-scroller]:font-mono [&_.cm-scroller]:text-sm"
+    ></div>
+
+    <%# Live fields posted with every coach turn (buffer required; selection/cursor optional). %>
+    <input type="hidden" name="buffer" data-code-editor-target="buffer" data-typing-editor="buffer" value="<%= @problem.starter %>">
+    <input type="hidden" name="selection" data-code-editor-target="selection" data-typing-editor="selection" value="">
+    <input type="hidden" name="cursor" data-code-editor-target="cursor" data-typing-editor="cursor" value="0">
   </section>
 
   <p class="text-sm">
