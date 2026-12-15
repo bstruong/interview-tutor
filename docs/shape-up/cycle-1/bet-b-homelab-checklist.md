@@ -21,12 +21,16 @@ TTS (Kokoro `bf_isabella`) is CPU-only and must **not** acquire
 ## Run (human-only)
 
 1. Begin / CAS acquire `<gpu-lease-name>` — fail closed if busy or foreign
-2. Stream `POST <llm-endpoint>/v1/chat/completions` into tutor chat turn
+2. Stream `POST <llm-endpoint>/v1/chat/completions` into tutor chat turn.
+   Default `<coach-preset-id>` may emit `reasoning_content` before `content` —
+   use `max_tokens≥512` or a non-reasoning preset so the tutor does not see an
+   empty stream (see latency notes).
 3. Heartbeat while held
 4. End / release; confirm holder cleared
 5. Busy vs foreign: expect clear signal; **never steal**
 
 ## Latency / quality notes
 
-Fill [`bet-b-latency-notes.md`](./bet-b-latency-notes.md). Homelab numbers are
-authoritative; Cloud fixture timings are non-authoritative.
+Authoritative Homelab fill-in (incl. reasoning vs visible-token gotcha):
+[`bet-b-latency-notes.md`](./bet-b-latency-notes.md). Cloud fixture timings are
+non-authoritative.

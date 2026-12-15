@@ -58,7 +58,7 @@ pass/fail artifact.
 | Scope | Done-when |
 | --- | --- |
 | Lease client + env | `LLM_BASE_URL` / `GPU_LEASE_NAME` / `GPU_LEASE_NAMESPACE`; no lab inventory in git |
-| Streaming chat into tutor | Short stream vs stub/fixture in CI; tokens reach a chat turn (stub coach OK) |
+| Streaming chat into tutor | Short stream vs stub/fixture in CI; tokens reach a chat turn (stub coach OK). See [latency notes](./bet-b-latency-notes.md) for Homelab `reasoning_content` / `max_tokens` gotcha |
 | Heartbeat / end FSM | Begin → heartbeat → end tested; busy / foreign fails closed |
 | Latency / quality notes | Pass/fail table drafted for Brian (fixture timings OK; Homelab fills authoritative) |
 
