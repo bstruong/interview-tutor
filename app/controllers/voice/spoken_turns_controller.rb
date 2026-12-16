@@ -2,6 +2,12 @@
 
 module Voice
   class SpokenTurnsController < ApplicationController
+    # Network failures must not echo hostnames into flash (public-repo hygiene).
+    UPSTREAM_NETWORK = [
+      Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ETIMEDOUT,
+      Net::OpenTimeout, Net::ReadTimeout, SocketError
+    ].freeze
+
     def create
       @problem = Typing::ProblemFixture.default
       stack = Typing::LocalStack.build
@@ -17,9 +23,7 @@ module Voice
       @buffer = params[:buffer]
       @learner_text = result.learner_text
       @tts_chunks = result.tts_chunks
-      @transcript_turns = Current.user.practice_attempts
-        .where(created_at: Time.zone.parse(session[:voice_opened_at])..)
-        .order(:id)
+      load_transcript_turns!
       if result.status == :busy
         @busy_signal = result.busy_signal
         render "voice/sessions/show", status: :service_unavailable
@@ -29,15 +33,24 @@ module Voice
         render "voice/sessions/show"
       end
     rescue SpokenTurn::MissingBufferError
-      redirect_to voice_session_path, alert: "Live editor buffer is required on every spoken coach turn."
+      fail_turn! "Live editor buffer is required on every spoken coach turn."
     rescue SpokenTurn::MissingTranscriptError
-      redirect_to voice_session_path, alert: "Spoken turn needs microphone audio (or a transcript). Allow the mic, then hold Speak and release to send."
+      fail_turn! "Spoken turn needs microphone audio (or a transcript). Allow the mic, then hold Speak and release to send."
+    rescue SpokenTurn::MaxTokensError => e
+      fail_turn! "Local coach max_tokens too low: #{e.message}"
     rescue Stt::ConfigurationError, Stt::Http::Error => e
-      redirect_to voice_session_path, alert: "Voice STT misconfigured: #{e.message}"
+      fail_turn! "Voice STT misconfigured: #{e.message}"
     rescue KokoroTts::ConfigurationError, KokoroTts::EngineError => e
-      redirect_to voice_session_path, alert: "Voice TTS misconfigured: #{e.message}"
+      fail_turn! "Voice TTS misconfigured: #{e.message}"
     rescue Ai::Configuration::HostedLlmError, Ai::Lease::ConfigurationError => e
-      redirect_to voice_session_path, alert: "Local coach unavailable: #{e.message}"
+      fail_turn! "Local coach unavailable: #{e.message}"
+    rescue Ai::ChatClient::EmptyContentError => e
+      fail_turn! "Local coach returned no visible content: #{e.message}"
+    rescue *UPSTREAM_NETWORK
+      fail_turn! "Voice upstream unreachable. Check <stt-endpoint> / <llm-endpoint>, then hold Speak again."
+    rescue RuntimeError => e
+      raise unless e.message.match?(/\ALLM HTTP \d+\z/)
+      fail_turn! "Local coach HTTP error: #{e.message}. Check <llm-endpoint>."
     end
 
     private
@@ -47,6 +60,22 @@ module Voice
       return value.read if value.respond_to?(:read)
 
       value.to_s.b
+    end
+
+    def load_transcript_turns!
+      @transcript_turns = Current.user.practice_attempts
+        .where(created_at: Time.zone.parse(session[:voice_opened_at])..)
+        .order(:id)
+    end
+
+    # Render (not redirect) so voice-mic fetch can swap flash into the panel.
+    def fail_turn!(message)
+      flash.now[:alert] = message
+      @problem ||= Typing::ProblemFixture.default
+      @buffer = params[:buffer]
+      session[:voice_opened_at] ||= Time.current.iso8601(6)
+      load_transcript_turns!
+      render "voice/sessions/show", status: :unprocessable_entity
     end
   end
 end

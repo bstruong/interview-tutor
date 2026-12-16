@@ -154,7 +154,9 @@ export default class extends Controller {
       })
       const html = await res.text()
       if (!res.ok && res.status !== 503) {
-        this.#fail("Spoken turn failed. Check mic/STT/TTS config, then hold Speak again.")
+        // Server renders flash.now[:alert] on 422; prefer that over the opaque fallback.
+        this.#fail(this.#alertFrom(html) ||
+          "Spoken turn failed. Check mic/STT/TTS/<llm-endpoint>, tip ≥ #71, then hold Speak again.")
         return
       }
       this.#applyCoachResponse(html)
@@ -164,6 +166,12 @@ export default class extends Controller {
     }
   }
 
+  #alertFrom(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html")
+    const el = doc.querySelector("#alert, .voice-workspace__flash--alert")
+    return el?.textContent?.trim() || ""
+  }
+
   #applyCoachResponse(html) {
     const doc = new DOMParser().parseFromString(html, "text/html")
     const swap = (sel) => {
@@ -171,6 +179,15 @@ export default class extends Controller {
       if (next && prev) prev.replaceWith(next)
     }
     swap("[data-voice-transcript]"); swap("[data-voice-tts-slot]"); swap(".voice-workspace__banner")
+    // Drop a prior fail flash when the next turn succeeds (or show a new one).
+    const prevFlash = this.element.querySelector(".voice-workspace__flash")
+    const nextFlash = doc.querySelector(".voice-workspace__flash")
+    if (nextFlash && prevFlash) prevFlash.replaceWith(nextFlash)
+    else if (prevFlash && !nextFlash) prevFlash.remove()
+    else if (nextFlash && !prevFlash) {
+      const banner = this.element.querySelector(".voice-workspace__banner")
+      banner ? banner.before(nextFlash) : this.element.prepend(nextFlash)
+    }
     this.element.dataset.voiceCoachState = doc.querySelector("[data-voice-coach-state='speaking']") ? "speaking" : "idle"
     this.#idle()
   }

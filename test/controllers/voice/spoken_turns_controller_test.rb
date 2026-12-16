@@ -93,7 +93,26 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
   test "missing VOICE_STT_BACKEND fails closed loudly" do
     ENV.delete("VOICE_STT_BACKEND")
     post voice_spoken_turns_path, params: { buffer: "code", learner_text: "x" }
-    assert_redirected_to voice_session_path
+    assert_response :unprocessable_entity
     assert_match(/VOICE_STT_BACKEND required/, flash[:alert])
+    assert_select "#alert", /VOICE_STT_BACKEND required/
+  end
+
+  test "empty coach content renders actionable flash for mic fetch" do
+    empty = Class.new do
+      def post_sse(*) = nil
+    end.new
+    Typing::LocalStack.test_double = Typing::LocalStack.new(
+      config: Typing::LocalStack.test_double.config,
+      lease_session: Typing::LocalStack.test_double.lease_session,
+      chat_client: Ai::ChatClient.new(
+        base_url: "http://<llm-endpoint>:8080/v1", model: "<coach-preset-id>",
+        transport: empty, max_tokens: 512
+      )
+    )
+    post voice_spoken_turns_path, params: { buffer: "code", learner_text: "empty stream" }
+    assert_response :unprocessable_entity
+    assert_match(/no visible content/, flash[:alert])
+    assert_select "#alert", /no visible content/
   end
 end

@@ -38,10 +38,27 @@ wake `<llm-endpoint>` or mutate `<gpu-lease-name>`.
 2. Expect busy banner / wait signal — no steal, no hosted fallback
 3. Release foreign hold; retry succeeds
 
+## Debug: red “Spoken turn failed…” (empty transcript)
+
+UI string is raised only in `voice_mic_controller.js` when `POST /voice/spoken_turns`
+returns **non-OK and not 503** (swap skipped → transcript stays empty). Busy lease
+is **503** and must show the busy banner, not this string.
+
+| Likely cause | What to check (placeholders) |
+| --- | --- |
+| STT down / bad env | `VOICE_STT_BACKEND=http`, `VOICE_STT_URL=http://<stt-endpoint>/…`; curl STT; Puma logs for `Voice STT` flash |
+| TTS misconfig | `VOICE_TTS_BACKEND=kokoro`, `VOICE_TTS_MODEL` / `VOICE_TTS_VOICES`; CPU only |
+| Lease / LLM | `GPU_LEASE_*`, `LLM_BASE_URL=http://<llm-endpoint>:8080/v1`, `LLM_MODEL=<coach-preset-id>`, `LLM_MAX_TOKENS≥512` or non-reasoning preset; empty visible `content` → flash |
+| Markup / tip | Confirm git tip **includes #71** (`d7b87d0`+). #71 only fixes fence HTML after a **successful** turn — it does **not** cause this red string. Missing #71 ⇒ code blocks look wrong, not “Spoken turn failed.” |
+| Mic / HTTPS | Trusted CA for `https://interview-tutor.<site>.local`; other mic errors use different copy |
+
+After pull of the spoken-turn UX fix: status should show the **server flash** (STT/TTS/LLM) instead of the opaque fallback.
+
 ## Operator fill-in
 
 Date (America/Los_Angeles):  
 Holder id: `<tutor-holder-id>`  
+Git tip includes #71 (markup): YES / NO (`git merge-base --is-ancestor d7b87d0 HEAD`)  
 Coach preset / max_tokens choice:  
 Voice+editor e2e (buffer on turn → spoken reply → Kokoro): PASS / FAIL  
 Busy UX: PASS / FAIL  
