@@ -29,7 +29,13 @@ module Ai
       )
     end
 
-    def stream_chat(messages:)
+    def stream_chat(messages:, &block)
+      GenaiTracer.trace(model: @model, messages:) { stream_chat!(messages:, &block) }
+    end
+
+    private
+
+    def stream_chat!(messages:)
       text = +""
       body = { model: @model, messages:, stream: true, max_tokens: @max_tokens }
       @transport.post_sse("#{@base_url}/chat/completions", body) do |event|
