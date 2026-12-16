@@ -31,7 +31,7 @@ class Voice::SpokenTurnTest < ActiveSupport::TestCase
     result = Voice::SpokenTurn.call(
       user: @user, buffer: "def two_sum\nend", selection: "nums", cursor: "4",
       learner_text: "Call 555-010-9999 at Acme Corp", pcm:,
-      lease_session: @lease, chat_client: @client
+      lease_session: @lease, chat_client: @client, stt: Voice::StubStt.new
     )
     assert_equal :ok, result.status
     assert_includes result.learner_text, "[PHONE]"
@@ -46,14 +46,15 @@ class Voice::SpokenTurnTest < ActiveSupport::TestCase
   end
 
   test "blank buffer fails closed; busy lease never steals" do
+    stub = Voice::StubStt.new
     assert_raises(Voice::SpokenTurn::MissingBufferError) do
       Voice::SpokenTurn.call(user: @user, buffer: "  ", learner_text: "x",
-                             lease_session: @lease, chat_client: @client)
+                             lease_session: @lease, chat_client: @client, stt: stub)
     end
     Ai::Lease::Session.new(backend: @backend, lease_name: "<gpu-lease-name>",
                            lease_namespace: "<gpu-lease-namespace>", holder_id: "other").begin!
     result = Voice::SpokenTurn.call(user: @user, buffer: "code", learner_text: "help",
-                                    lease_session: @lease, chat_client: @client)
+                                    lease_session: @lease, chat_client: @client, stt: stub)
     assert_equal :busy, result.status
     assert result.busy_signal.wait
     assert_nil @transport.last_body

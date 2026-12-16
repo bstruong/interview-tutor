@@ -5,6 +5,7 @@ require "test_helper"
 class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
   setup do
     sign_in_as(User.take)
+    ENV["VOICE_STT_BACKEND"] = "stub"
     backend = Ai::Lease::MemoryBackend.new
     @transport = Class.new do
       def initialize(sse) = @sse = sse
@@ -29,10 +30,14 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
     @backend = backend
   end
 
-  teardown { Typing::LocalStack.test_double = nil }
+  teardown do
+    Typing::LocalStack.test_double = nil
+    ENV.delete("VOICE_STT_BACKEND")
+  end
 
   test "create speaks turn with live buffer and no text composer" do
-    post voice_spoken_turns_path, params: { buffer: "def two_sum\nend", selection: "nums" }
+    post voice_spoken_turns_path, params: { buffer: "def two_sum\nend", selection: "nums",
+                                            learner_text: "explicit stub path" }
     assert_response :success
     assert_match(/Lead with impact/, response.body)
     assert_select "[data-voice-coach-panel=true] textarea", count: 0
@@ -45,7 +50,7 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, PracticeAttempt.where(user: User.take).count
   end
 
-  test "create accepts uploaded pcm audio blob" do
+  test "create accepts uploaded pcm audio blob on explicit stub backend" do
     Tempfile.create([ "turn", ".webm" ]) do |file|
       file.binmode
       file.write("\0\1\2\3".b)
@@ -61,8 +66,15 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
   test "busy lease renders fail-closed banner" do
     Ai::Lease::Session.new(backend: @backend, lease_name: "<gpu-lease-name>",
                            lease_namespace: "<gpu-lease-namespace>", holder_id: "other").begin!
-    post voice_spoken_turns_path, params: { buffer: "code" }
+    post voice_spoken_turns_path, params: { buffer: "code", learner_text: "busy check" }
     assert_response :service_unavailable
     assert_select "[data-busy-lease-kind]"
+  end
+
+  test "missing VOICE_STT_BACKEND fails closed loudly" do
+    ENV.delete("VOICE_STT_BACKEND")
+    post voice_spoken_turns_path, params: { buffer: "code", learner_text: "x" }
+    assert_redirected_to voice_session_path
+    assert_match(/VOICE_STT_BACKEND required/, flash[:alert])
   end
 end
