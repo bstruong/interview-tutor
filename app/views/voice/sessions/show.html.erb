@@ -1,70 +1,70 @@
 <% content_for :title, "Voice workspace — #{@problem.title}" %>
 <% content_for :main_class, "voice-workspace-shell" %>
 
-<div class="min-h-screen bg-[#f5f7fb] text-[#1b2a4a] px-5 py-4 font-sans"
+<div class="voice-workspace"
      data-controller="code-editor voice-mic"
      data-code-editor-doc-value="<%= @buffer.presence || @problem.starter %>"
      data-voice-coach-state="<%= @coach_speaking ? 'speaking' : 'idle' %>">
-  <header class="flex items-center justify-between gap-4 mb-3">
-    <p class="m-0 text-[1.5rem] font-bold tracking-tight text-[#1b2a4a]" style="font-family: 'Iowan Old Style', Palatino, Georgia, serif">Interview Tutor</p>
-    <p class="m-0 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-slate-500" title="Self-hosted Local-only path">
-      <span class="voice-workspace__mode-dot inline-block h-2 w-2 rounded-full bg-green-500 shadow-[0_0_0_3px_rgba(34,197,94,0.16)]" aria-hidden="true"></span>
+  <header class="voice-workspace__top">
+    <p class="voice-workspace__brand">Interview Tutor</p>
+    <p class="voice-workspace__mode-chip" title="Self-hosted Local-only path">
+      <span class="voice-workspace__mode-dot" aria-hidden="true"></span>
       <span class="voice-workspace__mode">Local-only</span>
     </p>
   </header>
 
   <% if alert = flash[:alert] %>
-    <p class="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert" id="alert"><%= alert %></p>
+    <p class="voice-workspace__flash voice-workspace__flash--alert" role="alert" id="alert"><%= alert %></p>
   <% end %>
   <% if notice = flash[:notice] %>
-    <p class="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status" id="notice"><%= notice %></p>
+    <p class="voice-workspace__flash voice-workspace__flash--notice" role="status" id="notice"><%= notice %></p>
   <% end %>
 
-  <div class="voice-workspace__banner mb-3 empty:hidden">
+  <div class="voice-workspace__banner">
     <%= render "shared/busy_lease_banner", signal: @busy_signal %>
   </div>
 
   <%# turbo:false — multipart Speak submit full-page renders (Turbo requires redirects). %>
   <%= form_with url: voice_spoken_turns_path, method: :post,
-        class: "grid gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(17.5rem,1fr)] lg:min-h-[calc(100vh-6.5rem)]",
+        class: "voice-workspace__grid",
         multipart: true, data: { turbo: false, voice_mic_target: "form" } do %>
-    <section aria-label="Solution editor" class="voice-pane--editor flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <section aria-label="Solution editor" class="voice-pane voice-pane--editor">
       <header>
-        <h1 class="m-0 text-[1.55rem] font-bold tracking-tight"><%= @problem.title %></h1>
-        <p class="mt-2 mb-0 max-w-3xl text-[0.95rem] leading-relaxed text-slate-500"><%= @problem.statement %></p>
+        <h1 class="voice-pane__title"><%= @problem.title %></h1>
+        <p class="voice-pane__statement"><%= @problem.statement %></p>
       </header>
 
-      <div class="flex min-h-[24rem] flex-1 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <div class="flex items-baseline justify-between gap-3 border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500">
-          <span>Python</span>
-          <p class="m-0" data-code-editor-target="status">Loading editor…</p>
+      <div class="voice-editor">
+        <div class="voice-editor__chrome">
+          <span>Ruby</span>
+          <p data-code-editor-target="status">Loading editor…</p>
         </div>
-        <div data-code-editor-target="host" class="min-h-[20rem] flex-1 [&_.cm-editor]:min-h-[20rem] [&_.cm-editor]:h-full [&_.cm-scroller]:font-mono [&_.cm-scroller]:text-sm"></div>
+        <div data-code-editor-target="host" class="voice-editor__host"></div>
       </div>
 
       <input type="hidden" name="buffer" data-code-editor-target="buffer" data-voice-editor="buffer" value="<%= @buffer.presence || @problem.starter %>">
       <input type="hidden" name="selection" data-code-editor-target="selection" data-voice-editor="selection" value="">
       <input type="hidden" name="cursor" data-code-editor-target="cursor" data-voice-editor="cursor" value="0">
-      <input type="file" name="pcm" accept="audio/*,.webm,.ogg,.m4a" class="sr-only" tabindex="-1"
+      <input type="file" name="pcm" accept="audio/*,.webm,.ogg,.m4a" class="voice-pcm-input" tabindex="-1"
              data-voice-mic-target="pcm" data-voice-pcm="true" aria-hidden="true">
     </section>
 
-    <aside aria-label="F.R.I.D.A.Y. voice coach" class="voice-pane--coach flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4" data-voice-coach-panel="true">
-      <header class="voice-coach__header mb-1 flex items-center gap-2">
-        <span class="inline-block h-3 w-4 bg-[linear-gradient(90deg,#0d9488_0_12%,transparent_12%_22%,#0d9488_22%_34%,transparent_34%_44%,#0d9488_44%_56%,transparent_56%_66%,#0d9488_66%_78%,transparent_78%_88%,#0d9488_88%_100%)] bg-[length:100%_70%] bg-center bg-no-repeat opacity-90" aria-hidden="true"></span>
-        <h2 class="m-0 text-[0.95rem] font-semibold">F.R.I.D.A.Y.</h2>
+    <aside aria-label="F.R.I.D.A.Y. voice coach" class="voice-pane voice-pane--coach" data-voice-coach-panel="true">
+      <header class="voice-coach__header">
+        <span class="voice-coach__wave-mark" aria-hidden="true"></span>
+        <h2>F.R.I.D.A.Y.</h2>
       </header>
 
-      <div class="flex flex-col items-center gap-1 px-2 py-5 text-center">
+      <div class="voice-coach__speak">
         <button type="button"
-                class="voice-mic relative grid h-[6.75rem] w-[6.75rem] place-items-center rounded-full border-0 bg-transparent p-0 cursor-pointer"
+                class="voice-mic"
                 data-voice-mic="start"
                 data-voice-mic-target="button"
                 data-action="pointerdown->voice-mic#holdStart pointerup->voice-mic#holdEnd pointercancel->voice-mic#holdCancel pointerleave->voice-mic#holdEnd"
                 aria-pressed="false"
                 aria-label="Hold to speak">
           <span class="voice-mic__glow" aria-hidden="true"></span>
-          <span class="voice-mic__disc relative z-[1] grid h-[4.35rem] w-[4.35rem] place-items-center rounded-full bg-white text-teal-700 shadow-[0_1px_2px_rgba(15,118,110,0.12),0_8px_20px_rgba(15,118,110,0.18)]" aria-hidden="true">
+          <span class="voice-mic__disc" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true">
               <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 1 0 6 0V6a3 3 0 0 0-3-3Z" fill="currentColor"/>
               <path d="M7 11a5 5 0 0 0 10 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -72,12 +72,9 @@
             </svg>
           </span>
         </button>
-        <p class="voice-mic__caption m-0 mt-1 text-[0.95rem] font-semibold" data-voice-mic-target="label">Speak</p>
-        <div class="mt-1 flex min-h-12 flex-col items-center gap-2">
-          <p class="voice-coach__state m-0 max-w-[15rem] text-sm leading-snug text-slate-500 whitespace-pre-line
-                     data-[voice-mic-status=error]:font-semibold data-[voice-mic-status=error]:text-red-700 data-[voice-mic-status=error]:whitespace-normal
-                     data-[voice-mic-status=recording]:font-semibold data-[voice-mic-status=recording]:text-teal-700
-                     data-[voice-mic-status=speaking]:font-semibold data-[voice-mic-status=speaking]:text-teal-700"
+        <p class="voice-mic__caption" data-voice-mic-target="label">Speak</p>
+        <div class="voice-coach__status-wrap">
+          <p class="voice-coach__state"
              data-voice-mic-target="status"
              data-voice-coach-state="<%= @coach_speaking ? 'speaking' : 'idle' %>">
             <% if @coach_speaking %>
@@ -87,40 +84,39 @@
               Hold Speak to talk
             <% end %>
           </p>
-          <div class="voice-coach__wave flex h-5 items-end justify-center gap-0.5 opacity-20 data-[active=true]:opacity-100"
+          <div class="voice-coach__wave"
                data-voice-mic-target="wave" data-active="<%= @coach_speaking ? 'true' : 'false' %>"
                aria-hidden="<%= @coach_speaking ? 'false' : 'true' %>">
             <% [4,7,10,5,9,4,8,6].each do |h| %>
-              <span class="w-0.5 rounded-full bg-teal-600" style="height:<%= h / 10.0 %>rem"></span>
+              <span style="height:<%= h / 10.0 %>rem"></span>
             <% end %>
           </div>
         </div>
       </div>
 
-      <div aria-label="Read-only transcript" data-voice-transcript="readonly"
-           class="voice-transcript flex min-h-[11rem] flex-1 flex-col gap-3 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3">
+      <div aria-label="Read-only transcript" data-voice-transcript="readonly" class="voice-transcript">
         <% if @learner_text.present? %>
-          <p data-voice-line="learner" class="voice-transcript__line voice-transcript__line--learner relative m-0 pl-3.5 text-[0.9rem] leading-snug">
-            <span class="voice-transcript__who font-bold">You:</span> <%= @learner_text %>
+          <p data-voice-line="learner" class="voice-transcript__line voice-transcript__line--learner">
+            <span class="voice-transcript__who">You:</span> <%= @learner_text %>
           </p>
         <% end %>
         <% if @coach_text.present? %>
-          <p data-voice-line="coach" class="voice-transcript__line voice-transcript__line--coach relative m-0 pl-3.5 text-[0.9rem] leading-snug">
-            <span class="voice-transcript__who font-bold">F.R.I.D.A.Y.:</span> <%= @coach_text %>
+          <p data-voice-line="coach" class="voice-transcript__line voice-transcript__line--coach">
+            <span class="voice-transcript__who">F.R.I.D.A.Y.:</span> <%= @coach_text %>
           </p>
         <% end %>
         <% if @learner_text.blank? && @coach_text.blank? %>
-          <p class="m-0 text-sm text-slate-400">Transcript appears here after you speak. Mic only — no text chat.</p>
+          <p class="voice-transcript__empty">Transcript appears here after you speak. Mic only — no text chat.</p>
         <% end %>
       </div>
 
       <% if @tts_chunks.present? %>
-        <p class="mt-2 mb-0 text-xs text-slate-500" data-voice-tts-chunks="<%= @tts_chunks.size %>">
+        <p class="voice-coach__tts" data-voice-tts-chunks="<%= @tts_chunks.size %>">
           TTS: Kokoro bf_isabella (CPU) · <%= @tts_chunks.size %> chunks
         </p>
       <% end %>
 
-      <p class="voice-coach__lease mt-3 mb-0 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500">
+      <p class="voice-coach__lease">
         <span class="voice-coach__lease-icon" aria-hidden="true"></span>
         <% if @busy_signal&.wait %>
           Lease busy — wait (no steal)
@@ -131,5 +127,5 @@
     </aside>
   <% end %>
 
-  <p class="mt-3 mb-0 text-sm"><%= link_to "Back home", root_path, class: "text-slate-500 underline" %></p>
+  <p class="voice-workspace__back"><%= link_to "Back home", root_path %></p>
 </div>

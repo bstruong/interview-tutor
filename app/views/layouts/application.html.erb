@@ -18,8 +18,13 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "voice_workspace", "data-turbo-track": "reload" %>
+    <%# :app MUST be first — Propshaft only expands the symbol as
+        app/assets/**/*.css when it is sources.first. That pulls in
+        stylesheets/voice_workspace.css always, plus builds/tailwind.css
+        when bin/dev / tailwindcss:build / assets:precompile has run.
+        Bet E layout lives in voice_workspace.css so Homelab still looks
+        right when Tailwind JIT output is missing/stale. %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 

@@ -30,6 +30,11 @@ class VoiceSessionTest < ApplicationSystemTestCase
       assert_selector "[data-voice-mic='start']"
       assert_selector "[data-voice-transcript='readonly']"
     end
+    # pcm transfer input must stay off primary UX (no Browse… file control).
+    assert_selector "input[data-voice-pcm='true'].voice-pcm-input", visible: :hidden
+    assert_selector ".voice-workspace__grid"
+    assert_selector ".voice-mic__disc"
+    assert_text "Ruby"
   end
 
   test "speak turn with stubbed mic includes live editor buffer" do
