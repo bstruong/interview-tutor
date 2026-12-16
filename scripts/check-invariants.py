@@ -39,6 +39,7 @@ VOICE_STT_ALWAYS = (
     "app/services/voice/spoken_turn.rb",
     "app/controllers/voice/spoken_turns_controller.rb",
     "app/services/voice/stt.rb",
+    "app/services/voice/kokoro_tts.rb",
 )
 STUB_STT_DEFAULT = re.compile(r"\bstt:\s*(?:Voice::)?StubStt\.new\b")
 STT_BUILD_PASS = re.compile(r"\bstt:\s*Stt\.build\b")
@@ -47,6 +48,8 @@ STT_BLANK_TO_STUB = re.compile(
     r"""(?:when\s+["']["']|else)\s*(?:then\s+)?StubStt\.new""", re.M
 )
 STT_FAIL_CLOSED = re.compile(r"VOICE_STT_BACKEND required|when\s+[\"'][\"']\s*\n\s*raise\b", re.M)
+TTS_BUILD_PASS = re.compile(r"\btts:\s*KokoroTts\.build\b")
+TTS_HARDCODE_STUB = re.compile(r"\btts:\s*KokoroTts\.stub\b")
 DENY_SKIP = {
     "config/public-denylist.yml",
     "config/public-denylist.local.yml",
@@ -153,6 +156,11 @@ def scan_voice_stt(out: list[tuple[str, str, str]]) -> None:
                         "product spoken path hardcodes StubStt — use Stt.build",
                     )
                 )
+            if not TTS_BUILD_PASS.search(text) or TTS_HARDCODE_STUB.search(text):
+                out.append(("HIGH", ctrl, "product SpokenTurn must use tts: KokoroTts.build"))
+        tts = "app/services/voice/kokoro_tts.rb"
+        if (ROOT / tts).is_file() and "VOICE_TTS_BACKEND required" not in read_text(tts):
+            out.append(("HIGH", tts, "KokoroTts.build must fail closed when VOICE_TTS_BACKEND unset"))
 
     if (ROOT / stt).is_file():
         text = read_text(stt)
