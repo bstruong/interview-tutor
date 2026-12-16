@@ -92,6 +92,15 @@ Tag **every** scope (and pitch section) as `cloud` or `homelab`.
   Cluster-wide, networking, and secrets-infra changes always need Brian’s
   review (generic policy — no private manifests inventory in this repo).
 
+### Reproduce matrix (voice / STT / LLM)
+
+| Where | Reach | How to reproduce |
+|-------|-------|------------------|
+| **Cloud / CI** | No Homelab STT/LLM — by design; no tunnels or VPN into the lab | Explicit stubs/doubles + Given/When/Then → Minitest |
+| **Homelab** | Operator-run STT/TTS/LLM only | Operator handoff + morning/evening check-in; never invent inventory |
+
+Do **not** add Cloud→Homelab tunnels so agents can “hit real STT.” Validate lab behavior via handoff; keep Cloud acceptance on GWT-backed Minitest substitutes.
+
 ## Skills
 
 Agent skills live under [`.cursor/skills/`](.cursor/skills/). Read the matching
