@@ -13,6 +13,7 @@ Spike harnesses only — not Rails product chrome. Pass/fail:
 | CPU TTS + barge-in | cloud stub/state; Piper FAIL (not practice) | [`tts/`](tts/) |
 | Kokoro British TTS A/B | cloud stub/CPU; GO `bf_isabella` / alt `bf_emma` | [`kokoro-tts/`](kokoro-tts/) |
 | Transport + e2e budget | cloud harness; homelab WS/HTTPS | [`transport/`](transport/) |
+| On-machine GenAI tracing | cloud scrub/noop; homelab Phoenix | [`otel-genai/`](otel-genai/) |
 
 Rules: synthetic or openly licensed fixtures only; no paid APIs; pin versions +
 licenses; placeholders only (`<site>.local`, `192.0.2.x`, `<llm-endpoint>`,
