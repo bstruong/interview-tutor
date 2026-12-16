@@ -100,6 +100,12 @@ Agent skills live under [`.cursor/skills/`](.cursor/skills/). Read the matching
 - [`voice-stub-vs-real`](.cursor/skills/voice-stub-vs-real/SKILL.md) — tell
   `StubStt` / `KokoroTts.stub` from real Homelab STT/TTS before debugging
   audio; Cloud system e2e vs Homelab checklist reproduce split
+- [`local-rails-run`](.cursor/skills/local-rails-run/SKILL.md) — mise, Postgres,
+  boot, and verification from AGENTS.md / CONTRIBUTING / README
+- [`pr-prep-shrek`](.cursor/skills/pr-prep-shrek/SKILL.md) — size gate,
+  invariants, sticky Shrek verdict, Composer five-check before merge
+- [`homelab-handoff`](.cursor/skills/homelab-handoff/SKILL.md) — draft operator
+  checklist / handoff with placeholders only (no Homelab PII)
 
 ## Design habits
 

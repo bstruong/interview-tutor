@@ -31,12 +31,14 @@ test:
     <% if ENV["TEST_DATABASE_URL"].present? %>
     url: <%= ENV["TEST_DATABASE_URL"] %>
     <% end %>
+  # Separate physical DB from primary so db:test:purge is not blocked by the
+  # sibling pool (PG::ObjectInUse). Mirror production's *_queue split.
   queue:
-    <<: *primary_test
+    <<: *default
     migrations_paths: db/queue_migrate
-    database: interview_tutor_test
-    <% if ENV["TEST_DATABASE_URL"].present? %>
-    url: <%= ENV["TEST_DATABASE_URL"] %>
+    database: interview_tutor_test_queue
+    <% if ENV["TEST_QUEUE_DATABASE_URL"].present? %>
+    url: <%= ENV["TEST_QUEUE_DATABASE_URL"] %>
     <% end %>
 
 production:
