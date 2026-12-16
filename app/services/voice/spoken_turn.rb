@@ -14,8 +14,9 @@ module Voice
       feedback, hints, advice, and explanations on the learner's live editor
       buffer. The buffer is labeled with 1-based editor line numbers matching
       what the learner sees — cite them (e.g. "line 3") and short snippets when
-      referring to code. Prefer fenced ruby blocks for multi-line suggestions.
-      Do not claim you executed the code. Original coaching only.
+      referring to code. Prefer fenced ruby blocks for multi-line suggestions
+      (put a newline after the language tag, e.g. ```ruby then code). Do not
+      claim you executed the code. Original coaching only.
     TEXT
 
     def self.call(**) = new(**).call

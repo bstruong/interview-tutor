@@ -3,8 +3,13 @@
 module Voice
   # Coach transcript HTML: fenced ```ruby blocks → .tok-* spans (same classes as
   # CodeMirror classHighlighter). Prose escaped; panel stays read-only.
+  #
+  # Homelab LLMs often jam the opener (` ```rubydef `); normalize before parse.
   class TranscriptMarkup
     FENCE = /^```(\w*)\r?\n([\s\S]*?)^```[ \t]*\r?$/m
+    # Known Ruby fence tags glued to code (no newline after lang).
+    JAMMED_OPEN = /```(ruby|rb)(?!\r?\n|`)/i
+    RUBY_LANGS = %w[ruby rb].freeze
     KEYWORDS = %w[
       def end class module if elsif else unless while until for do begin rescue
       ensure return yield self nil true false and or not next break case when
@@ -17,20 +22,27 @@ module Voice
 
     def call
       return "".html_safe if @text.blank?
+
+      text = normalize_jammed_fences(@text)
       html, pos = +"", 0
-      @text.scan(FENCE) do
+      text.scan(FENCE) do
         m = Regexp.last_match
-        html << prose(@text[pos...m.begin(0)])
-        lang = m[1].presence || "ruby"
+        html << prose(text[pos...m.begin(0)])
+        lang = (m[1].presence || "ruby").downcase
         code = m[2].to_s.sub(/\n\z/, "")
-        body = lang == "ruby" ? tok(code) : ERB::Util.html_escape(code)
+        body = RUBY_LANGS.include?(lang) ? tok(code) : ERB::Util.html_escape(code)
         html << %(<pre class="voice-transcript__code" data-lang="#{ERB::Util.html_escape(lang)}"><code>#{body}</code></pre>)
         pos = m.end(0)
       end
-      (html << prose(@text[pos..])).html_safe
+      (html << prose(text[pos..])).html_safe
     end
 
     private
+
+    # ```rubydef… / ```rbputs… → insert newline so FENCE can match.
+    def normalize_jammed_fences(text)
+      text.gsub(JAMMED_OPEN, "```\\1\n")
+    end
 
     def prose(chunk)
       chunk.blank? ? "" : ERB::Util.html_escape(chunk).gsub("\n", "<br>\n")
