@@ -92,6 +92,15 @@ Tag **every** scope (and pitch section) as `cloud` or `homelab`.
   Cluster-wide, networking, and secrets-infra changes always need Brian’s
   review (generic policy — no private manifests inventory in this repo).
 
+## Skills
+
+Agent skills live under [`.cursor/skills/`](.cursor/skills/). Read the matching
+`SKILL.md` when the task fits:
+
+- [`voice-stub-vs-real`](.cursor/skills/voice-stub-vs-real/SKILL.md) — tell
+  `StubStt` / `KokoroTts.stub` from real Homelab STT/TTS before debugging
+  audio; Cloud system e2e vs Homelab checklist reproduce split
+
 ## Design habits
 
 - Skinny models; service objects as the public write API
