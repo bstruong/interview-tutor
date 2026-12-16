@@ -35,6 +35,22 @@ class Ai::ChatTurnTest < ActiveSupport::TestCase
     assert_equal 512, @transport.last_body[:max_tokens]
   end
 
+  test "run succeeds when release finds lease already missing" do
+    backend = Class.new {
+      def acquire(**) = :acquired
+      def heartbeat(**) = :ok
+      def release(**) = :missing
+    }.new
+    lease = Ai::Lease::Session.new(
+      backend:, lease_name: "<gpu-lease-name>",
+      lease_namespace: "<gpu-lease-namespace>", holder_id: "tutor-a"
+    )
+    turn = Ai::ChatTurn.new(lease_session: lease, chat_client: @client)
+    assert_equal "Lead with impact.", turn.run!(messages: [ { role: "user", content: "x" } ])
+    assert_equal %i[began heartbeat streamed ended], turn.events
+    assert_equal :released, lease.state
+  end
+
   test "ignores reasoning_content and keeps visible content" do
     transport = FixtureTransport.new(file_fixture("ai/chat_completion_reasoning.sse").read)
     client = Ai::ChatClient.new(

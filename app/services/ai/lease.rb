@@ -84,8 +84,14 @@ module Ai
         assert_state!(:held)
         case @backend.release(name: lease_name, namespace: lease_namespace, holder_id:)
         when :released then @state = :released
+        when :missing
+          # Already gone (expired/cleared elsewhere) — do not 500 after a successful turn.
+          Rails.logger.warn(
+            "[Ai::Lease] release no-op: lease missing #{lease_namespace}/#{lease_name} " \
+            "holder=#{holder_id}"
+          )
+          @state = :released
         when :foreign then raise ForeignHolderError, "foreign holder on release"
-        when :missing then raise NotHeldError, "lease missing on release"
         else raise Error, "unexpected release result"
         end
         self

@@ -40,4 +40,30 @@ class Ai::Lease::SessionTest < ActiveSupport::TestCase
     assert_raises(Ai::Lease::ForeignHolderError) { s.end! }
     assert s.held?
   end
+
+  test "end is no-op when lease already missing" do
+    missing = Class.new {
+      def acquire(**) = :acquired
+      def heartbeat(**) = :ok
+      def release(**) = :missing
+    }.new
+    s = Ai::Lease::Session.new(backend: missing, lease_name: NAME, lease_namespace: NS, holder_id: "tutor-a")
+    s.begin!
+    s.heartbeat!
+    assert_equal s, s.end!
+    assert_equal :released, s.state
+    refute s.held?
+  end
+
+  test "heartbeat still fails closed when lease missing" do
+    missing = Class.new {
+      def acquire(**) = :acquired
+      def heartbeat(**) = :missing
+      def release(**) = :released
+    }.new
+    s = Ai::Lease::Session.new(backend: missing, lease_name: NAME, lease_namespace: NS, holder_id: "tutor-a")
+    s.begin!
+    assert_raises(Ai::Lease::NotHeldError) { s.heartbeat! }
+    assert s.held?
+  end
 end
