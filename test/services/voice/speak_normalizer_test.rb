@@ -27,12 +27,29 @@ class Voice::SpeakNormalizerTest < ActiveSupport::TestCase
     [
       "Prefer:\n```ruby\ndef two_sum(nums, target)\n  seen = {}\nend\n```\nnext.",
       "Prefer: def two sum nums target seen end next."
-    ]
+    ],
+    # Homelab regression: single-token inline code — gsub!(/\s+/) returns nil
+    # when there is no whitespace; chaining .strip used to 500 SpokenTurns#create.
+    [ "Try `nums`.", "Try nums." ],
+    [ "Call `target`.", "Call target." ],
+    [ "Empty fence:\n```ruby\n```\nok.", "Empty fence: ok." ]
   ].freeze
 
   test "table-driven Big-O, LaTeX, and spoken code forms" do
     CASES.each do |input, expected|
       assert_equal expected, Voice::SpeakNormalizer.call(input), "input=#{input.inspect}"
     end
+  end
+
+  test "nil and blank inputs return empty string" do
+    assert_equal "", Voice::SpeakNormalizer.call(nil)
+    assert_equal "", Voice::SpeakNormalizer.call("")
+    assert_equal "", Voice::SpeakNormalizer.call("   ")
+  end
+
+  test "speak_code path never raises when gsub! finds no whitespace" do
+    # Reproduces Homelab NoMethodError: undefined method `strip' for nil
+    assert_equal "seen", Voice::SpeakNormalizer.call("`seen`")
+    assert_equal "ok", Voice::SpeakNormalizer.call("```\n```\nok")
   end
 end

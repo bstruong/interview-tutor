@@ -64,17 +64,19 @@ module Voice
 
     def call
       out = @text.dup
+      return "" if out.blank?
+
       out.gsub!(FENCE) { " #{speak_code(Regexp.last_match(1))} " }
       out.gsub!(INLINE) { speak_code(Regexp.last_match(1)) }
       out = speak_plain(out)
-      out.gsub!(/\s+/, " ")
+      out = out.to_s.gsub(/\s+/, " ")
       out.strip
     end
 
     private
 
     def speak_plain(text)
-      out = text.dup
+      out = text.to_s.dup
       out.gsub!(BIG_O) { "oh of #{spoken_inner(Regexp.last_match(1))}" }
       out.gsub!(MATH_DOLLAR, '\1')
       out.gsub!(MATH_PAREN, '\1')
@@ -83,7 +85,7 @@ module Voice
     end
 
     def speak_code(code)
-      s = speak_plain(code.to_s)
+      s = speak_plain(code)
       OPS.each { |rx, spoken| s.gsub!(rx, spoken) }
       s.gsub!(/@(\w+)/, ' instance \1 ')
       s.gsub!(/:(\w+)/, ' symbol \1 ')
@@ -93,10 +95,13 @@ module Voice
       s.gsub!(/_/, " ")
       # Escape \#\{\} — bare #\{} inside // is Ruby interpolation, not literals.
       s.gsub!(%r{[.#\{\}()\[\],;:=\\"'%+\-*/<>?!^~|&]}, " ")
-      s.gsub!(/\s+/, " ").strip
+      # Never chain on gsub! — it returns nil when there is no match (e.g. single token).
+      s = s.to_s.gsub(/\s+/, " ")
+      s.strip
     end
 
     def spoken_inner(body)
+      body = body.to_s
       INNER.each { |rx, spoken| return spoken if body.match?(rx) }
       body
     end
