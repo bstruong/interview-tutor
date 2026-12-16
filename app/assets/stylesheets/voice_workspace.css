@@ -506,6 +506,20 @@ input[data-voice-pcm="true"] {
 .voice-transcript__line--learner .voice-transcript__who { color: #1d4ed8; }
 .voice-transcript__line--coach .voice-transcript__who { color: var(--vw-teal); }
 
+/* Transcript fences reuse editor tok-* names (Voice::TranscriptMarkup). */
+.voice-transcript__code {
+  margin: 0.5rem 0 0; overflow-x: auto; border: 1px solid var(--vw-line);
+  border-radius: 0.375rem; background: #f8fafc; padding: 0.625rem 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem; line-height: 1.45; white-space: pre; color: var(--vw-ink);
+}
+.voice-transcript__code code { font: inherit; background: transparent; padding: 0; }
+.voice-transcript__code .tok-keyword { color: #9d174d; }
+.voice-transcript__code .tok-definition { color: #0f766e; font-weight: 600; }
+.voice-transcript__code .tok-string { color: #0f766e; }
+.voice-transcript__code .tok-comment { color: var(--vw-muted); font-style: italic; }
+.voice-transcript__code .tok-number { color: #1d4ed8; }
+
 .voice-coach__tts {
   margin: 0.5rem 0 0;
   font-size: 0.75rem;

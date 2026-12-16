@@ -98,21 +98,23 @@
         <% turns = Array(@transcript_turns) %>
         <% if turns.any? %>
           <% turns.each do |turn| %>
-            <p data-voice-line="learner" class="voice-transcript__line voice-transcript__line--learner">
+            <div data-voice-line="learner" class="voice-transcript__line voice-transcript__line--learner">
               <span class="voice-transcript__who">You:</span> <%= turn.learner_text %>
-            </p>
-            <p data-voice-line="coach" class="voice-transcript__line voice-transcript__line--coach">
-              <span class="voice-transcript__who">F.R.I.D.A.Y.:</span> <%= turn.coach_text %>
-            </p>
+            </div>
+            <div data-voice-line="coach" class="voice-transcript__line voice-transcript__line--coach">
+              <span class="voice-transcript__who">F.R.I.D.A.Y.:</span>
+              <%= voice_coach_transcript(turn.coach_text) %>
+            </div>
           <% end %>
         <% elsif @learner_text.present? %>
-          <p data-voice-line="learner" class="voice-transcript__line voice-transcript__line--learner">
+          <div data-voice-line="learner" class="voice-transcript__line voice-transcript__line--learner">
             <span class="voice-transcript__who">You:</span> <%= @learner_text %>
-          </p>
+          </div>
           <% if @coach_text.present? %>
-            <p data-voice-line="coach" class="voice-transcript__line voice-transcript__line--coach">
-              <span class="voice-transcript__who">F.R.I.D.A.Y.:</span> <%= @coach_text %>
-            </p>
+            <div data-voice-line="coach" class="voice-transcript__line voice-transcript__line--coach">
+              <span class="voice-transcript__who">F.R.I.D.A.Y.:</span>
+              <%= voice_coach_transcript(@coach_text) %>
+            </div>
           <% end %>
         <% else %>
           <p class="voice-transcript__empty">Transcript appears here after you speak. Mic only — no text chat.</p>
