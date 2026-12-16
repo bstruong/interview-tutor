@@ -49,11 +49,11 @@ module Voice
       code.to_s.scan(rx) do
         m, chunk = Regexp.last_match, Regexp.last_match[0]
         klass = if m[:comment] then "tok-comment"
-                elsif m[:string] then "tok-string"
-                elsif m[:keyword] then (%w[def class module].include?(chunk) ? "tok-keyword tok-definition" : "tok-keyword")
-                elsif m[:number] then "tok-number"
-                elsif m[:ident] then "tok-variableName"
-                end
+        elsif m[:string] then "tok-string"
+        elsif m[:keyword] then (%w[def class module].include?(chunk) ? "tok-keyword tok-definition" : "tok-keyword")
+        elsif m[:number] then "tok-number"
+        elsif m[:ident] then "tok-variableName"
+        end
         html << (klass ? %(<span class="#{klass}">#{ERB::Util.html_escape(chunk)}</span>) : ERB::Util.html_escape(chunk))
       end
       html.html_safe
