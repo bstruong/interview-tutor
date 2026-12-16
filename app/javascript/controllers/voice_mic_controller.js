@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Hold Speak → getUserMedia + MediaRecorder → release to send. Clear mic errors.
+// Hold Speak → mic → fetch turn (keeps gesture audio unlock). Clear mic errors.
 export default class extends Controller {
   static targets = ["button", "status", "pcm", "form", "wave", "label"]
   static values = { maxMs: { type: Number, default: 30000 } }
@@ -14,6 +14,7 @@ export default class extends Controller {
     this.stream = null
     this.maxTimer = null
     this.#idle()
+    this.#playCoachAudio()
   }
 
   disconnect() { this.#teardown() }
@@ -22,6 +23,7 @@ export default class extends Controller {
     if (event.button != null && event.button !== 0) return
     event.preventDefault()
     this.holdActive = true
+    this.#unlockPlayback()
     if (this.recording || this.starting) return
     await this.#start()
     if (!this.holdActive && this.recording) this.#stop()
@@ -140,7 +142,63 @@ export default class extends Controller {
     }
 
     this.#setStatus("Sending spoken turn…", "pending")
-    this.formTarget.requestSubmit()
+    await this.#submitTurn()
+  }
+
+  async #submitTurn() {
+    try {
+      const res = await fetch(this.formTarget.action, {
+        method: "POST", body: new FormData(this.formTarget),
+        headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" },
+        credentials: "same-origin", redirect: "follow"
+      })
+      const html = await res.text()
+      if (!res.ok && res.status !== 503) {
+        this.#fail("Spoken turn failed. Check mic/STT/TTS config, then hold Speak again.")
+        return
+      }
+      this.#applyCoachResponse(html)
+      await this.#playCoachAudio()
+    } catch (error) {
+      this.#fail(`Could not send spoken turn: ${error.message || error}`)
+    }
+  }
+
+  #applyCoachResponse(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html")
+    const swap = (sel) => {
+      const next = doc.querySelector(sel), prev = this.element.querySelector(sel)
+      if (next && prev) prev.replaceWith(next)
+    }
+    swap("[data-voice-transcript]"); swap("[data-voice-tts-slot]"); swap(".voice-workspace__banner")
+    this.element.dataset.voiceCoachState = doc.querySelector("[data-voice-coach-state='speaking']") ? "speaking" : "idle"
+    this.#idle()
+  }
+
+  #unlockPlayback() {
+    if (this.audioUnlocked) return
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext
+      if (Ctx) {
+        this.audioCtx = this.audioCtx || new Ctx()
+        this.audioCtx.resume?.()
+        const src = this.audioCtx.createBufferSource()
+        src.buffer = this.audioCtx.createBuffer(1, 1, 22050)
+        src.connect(this.audioCtx.destination)
+        src.start(0)
+      }
+      const warm = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=")
+      warm.volume = 0.01
+      warm.play().then(() => warm.pause()).catch(() => {})
+      this.audioUnlocked = true
+    } catch (_) { /* ignore */ }
+  }
+
+  async #playCoachAudio() {
+    const el = this.element.querySelector("[data-voice-tts-audio]")
+    if (!el) return
+    try { el.currentTime = 0; await el.play() }
+    catch (_) { this.#setStatus("Coach audio blocked. Hold Speak once to unlock playback, then try again.", "error") }
   }
 
   #permissionMessage(error) {

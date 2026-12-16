@@ -6,6 +6,7 @@ module Voice
       @problem = Typing::ProblemFixture.default
       stack = Typing::LocalStack.build
       pcm = extract_pcm(params[:pcm])
+      session[:voice_opened_at] ||= Time.current.iso8601(6)
       result = SpokenTurn.call(
         user: Current.user, buffer: params.require(:buffer),
         selection: params[:selection], cursor: params[:cursor],
@@ -16,6 +17,9 @@ module Voice
       @buffer = params[:buffer]
       @learner_text = result.learner_text
       @tts_chunks = result.tts_chunks
+      @transcript_turns = Current.user.practice_attempts
+        .where(created_at: Time.zone.parse(session[:voice_opened_at])..)
+        .order(:id)
       if result.status == :busy
         @busy_signal = result.busy_signal
         render "voice/sessions/show", status: :service_unavailable

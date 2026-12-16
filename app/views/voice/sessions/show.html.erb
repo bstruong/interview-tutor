@@ -95,30 +95,41 @@
       </div>
 
       <div aria-label="Read-only transcript" data-voice-transcript="readonly" class="voice-transcript">
-        <% if @learner_text.present? %>
+        <% turns = Array(@transcript_turns) %>
+        <% if turns.any? %>
+          <% turns.each do |turn| %>
+            <p data-voice-line="learner" class="voice-transcript__line voice-transcript__line--learner">
+              <span class="voice-transcript__who">You:</span> <%= turn.learner_text %>
+            </p>
+            <p data-voice-line="coach" class="voice-transcript__line voice-transcript__line--coach">
+              <span class="voice-transcript__who">F.R.I.D.A.Y.:</span> <%= turn.coach_text %>
+            </p>
+          <% end %>
+        <% elsif @learner_text.present? %>
           <p data-voice-line="learner" class="voice-transcript__line voice-transcript__line--learner">
             <span class="voice-transcript__who">You:</span> <%= @learner_text %>
           </p>
-        <% end %>
-        <% if @coach_text.present? %>
-          <p data-voice-line="coach" class="voice-transcript__line voice-transcript__line--coach">
-            <span class="voice-transcript__who">F.R.I.D.A.Y.:</span> <%= @coach_text %>
-          </p>
-        <% end %>
-        <% if @learner_text.blank? && @coach_text.blank? %>
+          <% if @coach_text.present? %>
+            <p data-voice-line="coach" class="voice-transcript__line voice-transcript__line--coach">
+              <span class="voice-transcript__who">F.R.I.D.A.Y.:</span> <%= @coach_text %>
+            </p>
+          <% end %>
+        <% else %>
           <p class="voice-transcript__empty">Transcript appears here after you speak. Mic only — no text chat.</p>
         <% end %>
       </div>
 
-      <% if @tts_chunks.present? %>
-        <p class="voice-coach__tts" data-voice-tts-chunks="<%= @tts_chunks.size %>">
-          TTS: Kokoro bf_isabella (CPU) · <%= @tts_chunks.size %> chunks
-        </p>
-        <% if (tts_b64 = Voice::KokoroTts.playback_b64(@tts_chunks)).present? %>
-          <audio data-voice-tts-audio autoplay preload="auto"
-                 src="data:audio/wav;base64,<%= tts_b64 %>"></audio>
+      <div data-voice-tts-slot>
+        <% if @tts_chunks.present? %>
+          <p class="voice-coach__tts" data-voice-tts-chunks="<%= @tts_chunks.size %>">
+            TTS: Kokoro bf_isabella (CPU) · <%= @tts_chunks.size %> chunks
+          </p>
+          <% if (tts_b64 = Voice::KokoroTts.playback_b64(@tts_chunks)).present? %>
+            <audio data-voice-tts-audio preload="auto"
+                   src="data:audio/wav;base64,<%= tts_b64 %>"></audio>
+          <% end %>
         <% end %>
-      <% end %>
+      </div>
 
       <p class="voice-coach__lease">
         <span class="voice-coach__lease-icon" aria-hidden="true"></span>
