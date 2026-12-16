@@ -3,6 +3,9 @@
 
 Scans changed files vs BASE_REF/DIFF_BASE: secrets/keys, public-denylist reuse,
 hosted-LLM SDK outside app/services/ai/egress/, auth skips, migration flags.
+
+Also always inspects the product spoken STT path so Homelab/real mode cannot
+silently regress to StubStt (unset/misconfigured must fail closed).
 """
 from __future__ import annotations
 
@@ -31,6 +34,19 @@ SECRET = re.compile(
     r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"
 )
 SCAN = re.compile(r"\.(rb|rake|yml|yaml|env|sh|md|mdc|toml)$", re.I)
+# Product spoken path — always scanned (durable StubStt / fail-closed fence).
+VOICE_STT_ALWAYS = (
+    "app/services/voice/spoken_turn.rb",
+    "app/controllers/voice/spoken_turns_controller.rb",
+    "app/services/voice/stt.rb",
+)
+STUB_STT_DEFAULT = re.compile(r"\bstt:\s*(?:Voice::)?StubStt\.new\b")
+STT_BUILD_PASS = re.compile(r"\bstt:\s*Stt\.build\b")
+STT_HARDCODE = re.compile(r"\bstt:\s*(?:Voice::)?StubStt\b")
+STT_BLANK_TO_STUB = re.compile(
+    r"""(?:when\s+["']["']|else)\s*(?:then\s+)?StubStt\.new""", re.M
+)
+STT_FAIL_CLOSED = re.compile(r"VOICE_STT_BACKEND required|when\s+[\"'][\"']\s*\n\s*raise\b", re.M)
 DENY_SKIP = {
     "config/public-denylist.yml",
     "config/public-denylist.local.yml",
@@ -99,11 +115,82 @@ def files(b: str | None) -> list[str]:
     return [p for p in git("diff", "--name-only", "--diff-filter=ACMR", f"{mb}...HEAD").splitlines() if p]
 
 
+def read_text(rel: str) -> str:
+    return (ROOT / rel).read_text(encoding="utf-8", errors="replace")
+
+
+def scan_voice_stt(out: list[tuple[str, str, str]]) -> None:
+    """Fail closed: product spoken path must not silently default StubStt."""
+    spoken = "app/services/voice/spoken_turn.rb"
+    ctrl = "app/controllers/voice/spoken_turns_controller.rb"
+    stt = "app/services/voice/stt.rb"
+
+    if (ROOT / spoken).is_file() and STUB_STT_DEFAULT.search(read_text(spoken)):
+        out.append(
+            (
+                "HIGH",
+                spoken,
+                "SpokenTurn silent StubStt default — require explicit stt: (Stt.build)",
+            )
+        )
+
+    if (ROOT / ctrl).is_file():
+        text = read_text(ctrl)
+        if re.search(r"\bSpokenTurn\.(?:call|new)\b", text):
+            if not STT_BUILD_PASS.search(text):
+                out.append(
+                    (
+                        "HIGH",
+                        ctrl,
+                        "product SpokenTurn must pass stt: Stt.build (no silent stub)",
+                    )
+                )
+            if STT_HARDCODE.search(text):
+                out.append(
+                    (
+                        "HIGH",
+                        ctrl,
+                        "product spoken path hardcodes StubStt — use Stt.build",
+                    )
+                )
+
+    if (ROOT / stt).is_file():
+        text = read_text(stt)
+        if not re.search(r"def\s+self\.build\b", text):
+            out.append(("HIGH", stt, "Voice::Stt missing self.build factory"))
+        if not STT_FAIL_CLOSED.search(text):
+            out.append(
+                (
+                    "HIGH",
+                    stt,
+                    "Stt.build must fail closed when VOICE_STT_BACKEND unset",
+                )
+            )
+        if STT_BLANK_TO_STUB.search(text):
+            out.append(
+                (
+                    "HIGH",
+                    stt,
+                    "Stt.build maps blank/unknown VOICE_STT_BACKEND to StubStt",
+                )
+            )
+    elif (ROOT / spoken).is_file() or (ROOT / ctrl).is_file():
+        out.append(
+            (
+                "HIGH",
+                stt,
+                "missing Voice::Stt factory while product spoken path exists",
+            )
+        )
+
+
 def main() -> int:
     b, out = base(), []
-    rels = files(b)
+    rels = sorted(set(files(b)) | {p for p in VOICE_STT_ALWAYS if (ROOT / p).is_file()})
     deny_p, deny_l = load_denylist()
     print(f"Shrek invariant scan · files={len(rels)}" + (f" vs {b}" if b else " (full tree)"))
+
+    scan_voice_stt(out)
 
     for rel in rels:
         if FORBIDDEN.search(rel) or rel.endswith("master.key"):
