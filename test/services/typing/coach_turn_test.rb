@@ -42,7 +42,7 @@ class Typing::CoachTurnTest < ActiveSupport::TestCase
     assert_equal :ok, result.status
     assert_equal "Lead with impact.", result.coach_text
     user = result.messages.find { |m| m[:role] == "user" }[:content]
-    assert_includes user, "<<live_editor_buffer lines=1-based>>"
+    assert_includes user, "<<live_editor_buffer>>"
     assert_includes user, "1|def two_sum(nums, target)"
     assert_includes user, "<<selection>>"
     assert_includes user, "nums"

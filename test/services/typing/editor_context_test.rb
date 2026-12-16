@@ -7,7 +7,7 @@ class Typing::EditorContextTest < ActiveSupport::TestCase
     buffer = "def two_sum\n  nums\nend"
     block = Typing::EditorContext.block(buffer:, selection: "nums", cursor: "14")
 
-    assert_includes block, "<<live_editor_buffer lines=1-based>>"
+    assert_includes block, "<<live_editor_buffer>>"
     assert_includes block, "1|def two_sum"
     assert_includes block, "2|  nums"
     assert_includes block, "3|end"

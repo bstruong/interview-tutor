@@ -15,7 +15,7 @@ module Typing
     end
 
     def self.block(buffer:, selection: nil, cursor: nil)
-      out = +"<<live_editor_buffer lines=1-based>>\n#{numbered_buffer(buffer)}\n<</live_editor_buffer>>"
+      out = +"<<live_editor_buffer>>\n#{numbered_buffer(buffer)}\n<</live_editor_buffer>>"
       out << "\n<<selection>>\n#{selection}\n<</selection>>" if selection.present?
       return out if cursor.nil? || cursor.to_s.empty?
 

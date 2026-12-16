@@ -36,7 +36,7 @@ class Voice::SpokenTurnTest < ActiveSupport::TestCase
     assert_equal :ok, result.status
     assert_includes result.learner_text, "[PHONE]"
     user = result.messages.find { |m| m[:role] == "user" }[:content]
-    assert_includes user, "<<live_editor_buffer lines=1-based>>"
+    assert_includes user, "<<live_editor_buffer>>"
     assert_includes user, "1|def two_sum"
     assert_includes user, "<<cursor_line>>"
     assert_includes user, "[PHONE]"
