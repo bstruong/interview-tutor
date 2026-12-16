@@ -1,0 +1,4 @@
+data: {"choices":[{"delta":{"content":"Reach for `nums`. "}}]}
+data: {"choices":[{"delta":{"content":"Prefer:\n```ruby\ndef two_sum\n  seen = {}\nend\n```\n"}}]}
+data: {"choices":[{"delta":{"content":"Aim for O(n)."}}]}
+data: [DONE]

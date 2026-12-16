@@ -52,4 +52,11 @@ class Voice::SpeakNormalizerTest < ActiveSupport::TestCase
     assert_equal "seen", Voice::SpeakNormalizer.call("`seen`")
     assert_equal "ok", Voice::SpeakNormalizer.call("```\n```\nok")
   end
+
+  # Durable fence: never chain .strip on gsub! (returns nil when no match).
+  test "speak_code whitespace collapse does not chain on gsub!" do
+    src = Rails.root.join("app/services/voice/speak_normalizer.rb").read
+    refute_match(/gsub!\(\s*\/\\s\+\/,\s*"\s*"\s*\)\.strip/, src)
+    assert_match(/s\s*=\s*s\.to_s\.gsub\(\s*\/\\s\+\/,\s*"\s*"\s*\)/, src)
+  end
 end
