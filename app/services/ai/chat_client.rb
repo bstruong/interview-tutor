@@ -8,7 +8,9 @@ module Ai
   class ChatClient
     class EmptyContentError < StandardError; end
 
-    DEFAULT_MAX_TOKENS = 512
+    # Reasoning presets burn tokens before visible content; 1024 leaves headroom.
+    DEFAULT_MAX_TOKENS = 1024
+    EMPTY_CONTENT_RETRIES = 1
 
     attr_reader :max_tokens
 
@@ -30,10 +32,21 @@ module Ai
     end
 
     def stream_chat(messages:, &block)
-      GenaiTracer.trace(model: @model, messages:) { stream_chat!(messages:, &block) }
+      GenaiTracer.trace(model: @model, messages:) { stream_with_empty_retry(messages:, &block) }
     end
 
     private
+
+    def stream_with_empty_retry(messages:, &block)
+      attempts = 0
+      begin
+        stream_chat!(messages:, &block)
+      rescue EmptyContentError
+        attempts += 1
+        raise if attempts > EMPTY_CONTENT_RETRIES
+        retry
+      end
+    end
 
     def stream_chat!(messages:)
       text = +""
