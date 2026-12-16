@@ -1,11 +1,14 @@
 # frozen_string_literal: true
 
+require "net/http"
+
 module Voice
   class SpokenTurnsController < ApplicationController
     # Network failures must not echo hostnames into flash (public-repo hygiene).
+    # Qualify ::Net — under module Voice, bare Net resolves as Voice::…::Net.
     UPSTREAM_NETWORK = [
       Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ETIMEDOUT,
-      Net::OpenTimeout, Net::ReadTimeout, SocketError
+      ::Net::OpenTimeout, ::Net::ReadTimeout, SocketError
     ].freeze
 
     def create

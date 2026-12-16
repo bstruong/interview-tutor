@@ -115,4 +115,30 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/no visible content/, flash[:alert])
     assert_select "#alert", /no visible content/
   end
+
+  test "UPSTREAM_NETWORK uses top-level Net timeouts" do
+    require "net/http"
+    assert_includes Voice::SpokenTurnsController::UPSTREAM_NETWORK, ::Net::OpenTimeout
+    assert_includes Voice::SpokenTurnsController::UPSTREAM_NETWORK, ::Net::ReadTimeout
+  end
+
+  test "OpenTimeout rescue renders 422 flash without hostname" do
+    boom = Class.new do
+      def post_sse(*) = raise ::Net::OpenTimeout, "execution expired"
+    end.new
+    Typing::LocalStack.test_double = Typing::LocalStack.new(
+      config: Typing::LocalStack.test_double.config,
+      lease_session: Typing::LocalStack.test_double.lease_session,
+      chat_client: Ai::ChatClient.new(
+        base_url: "http://<llm-endpoint>:8080/v1", model: "<coach-preset-id>",
+        transport: boom, max_tokens: 512
+      )
+    )
+    post voice_spoken_turns_path, params: { buffer: "code", learner_text: "timeout path" }
+    assert_response :unprocessable_entity
+    assert_match(/Voice upstream unreachable/, flash[:alert])
+    assert_match(/<stt-endpoint>/, flash[:alert])
+    assert_match(/<llm-endpoint>/, flash[:alert])
+    assert_select "#alert", /Voice upstream unreachable/
+  end
 end
