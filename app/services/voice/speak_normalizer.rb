@@ -3,8 +3,8 @@
 module Voice
   # Speakable rewrite for Kokoro TTS only. Display/persist keep raw coach text.
   #
-  # Scheme: phonetic "oh of …" (not "linear/constant time") so Big-O forms stay
-  # audible when the coach contrasts complexities.
+  # Big-O: phonetic "oh of …". Code fences / inline backticks: identifiers and
+  # Ruby operators spoken as words — never letter-by-letter punctuation.
   class SpeakNormalizer
     INNER = [
       [ /\A1\z/, "one" ],
@@ -19,7 +19,6 @@ module Voice
       [ /\An\z/i, "n" ]
     ].freeze
 
-    # Optional $…$ or \(…\) wrapping a single O(…) token.
     BIG_O = /
       (?:\$|\\\()?
       O\s*\(\s*
@@ -36,9 +35,28 @@ module Voice
       (?:\$|\\\))?
     /ix
 
+    FENCE = /```(?:\w*)\r?\n?(.*?)```/m
+    INLINE = /`([^`\n]+)`/
     MATH_DOLLAR = /\$([^$\n]{1,80})\$/
     MATH_PAREN = /\\\(([^\\]*)\\\)/
     MATH_BRACK = /\\\[([^\\]*)\\\]/
+
+    # Longer operators first so ||= beats ||, etc. Escape | — bare || is alternation.
+    # Spoken forms use spaces (never underscores) so later _→space does not mangle them.
+    OPS = [
+      [ /\|\|=/, " or equals " ],
+      [ /&&/, " and " ],
+      [ /\|\|/, " or " ],
+      [ /=>/, " maps to " ],
+      [ /==/, " equals " ],
+      [ /!=/, " not equals " ],
+      [ /<=/, " less or equal " ],
+      [ />=/, " greater or equal " ],
+      [ /<<</, " heredoc " ],
+      [ /<</, " shovel " ],
+      [ /\.\.\./, " to " ],
+      [ /\.\./, " through " ]
+    ].freeze
 
     def self.call(text) = new(text).call
 
@@ -46,15 +64,37 @@ module Voice
 
     def call
       out = @text.dup
-      out.gsub!(BIG_O) { "oh of #{spoken_inner(Regexp.last_match(1))}" }
-      out.gsub!(MATH_DOLLAR, '\1')
-      out.gsub!(MATH_PAREN, '\1')
-      out.gsub!(MATH_BRACK, '\1')
+      out.gsub!(FENCE) { " #{speak_code(Regexp.last_match(1))} " }
+      out.gsub!(INLINE) { speak_code(Regexp.last_match(1)) }
+      out = speak_plain(out)
       out.gsub!(/\s+/, " ")
       out.strip
     end
 
     private
+
+    def speak_plain(text)
+      out = text.dup
+      out.gsub!(BIG_O) { "oh of #{spoken_inner(Regexp.last_match(1))}" }
+      out.gsub!(MATH_DOLLAR, '\1')
+      out.gsub!(MATH_PAREN, '\1')
+      out.gsub!(MATH_BRACK, '\1')
+      out
+    end
+
+    def speak_code(code)
+      s = speak_plain(code.to_s)
+      OPS.each { |rx, spoken| s.gsub!(rx, spoken) }
+      s.gsub!(/@(\w+)/, ' instance \1 ')
+      s.gsub!(/:(\w+)/, ' symbol \1 ')
+      s.gsub!(/\[([^\]]+)\]/, ' at \1 ')
+      s.gsub!(/#\{/, " interpolated ")
+      s.gsub!(/#.*$/, " ") # line comments
+      s.gsub!(/_/, " ")
+      # Escape \#\{\} — bare #\{} inside // is Ruby interpolation, not literals.
+      s.gsub!(%r{[.#\{\}()\[\],;:=\\"'%+\-*/<>?!^~|&]}, " ")
+      s.gsub!(/\s+/, " ").strip
+    end
 
     def spoken_inner(body)
       INNER.each { |rx, spoken| return spoken if body.match?(rx) }

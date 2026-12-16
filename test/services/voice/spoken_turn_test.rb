@@ -37,6 +37,8 @@ class Voice::SpokenTurnTest < ActiveSupport::TestCase
     assert_includes result.learner_text, "[PHONE]"
     user = result.messages.find { |m| m[:role] == "user" }[:content]
     assert_includes user, "<<live_editor_buffer>>"
+    assert_includes user, "1|def two_sum"
+    assert_includes user, "<<cursor_line>>"
     assert_includes user, "[PHONE]"
     assert_equal 512, @transport.last_body[:max_tokens]
     assert result.attempt.persisted?
