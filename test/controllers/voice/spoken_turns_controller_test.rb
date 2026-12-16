@@ -6,6 +6,7 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
   setup do
     sign_in_as(User.take)
     ENV["VOICE_STT_BACKEND"] = "stub"
+    ENV["VOICE_TTS_BACKEND"] = "stub"
     backend = Ai::Lease::MemoryBackend.new
     @transport = Class.new do
       def initialize(sse) = @sse = sse
@@ -33,6 +34,7 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
   teardown do
     Typing::LocalStack.test_double = nil
     ENV.delete("VOICE_STT_BACKEND")
+    ENV.delete("VOICE_TTS_BACKEND")
   end
 
   test "create speaks turn with live buffer and no text composer" do

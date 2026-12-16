@@ -11,7 +11,7 @@ module Voice
         selection: params[:selection], cursor: params[:cursor],
         learner_text: params[:learner_text].presence, pcm:,
         lease_session: stack.lease_session, chat_client: stack.chat_client,
-        stt: Stt.build, tts: KokoroTts.stub, problem: @problem
+        stt: Stt.build, tts: KokoroTts.build, problem: @problem
       )
       @buffer = params[:buffer]
       @learner_text = result.learner_text
@@ -30,6 +30,8 @@ module Voice
       redirect_to voice_session_path, alert: "Spoken turn needs microphone audio (or a transcript). Allow the mic, then hold Speak and release to send."
     rescue Stt::ConfigurationError, Stt::Http::Error => e
       redirect_to voice_session_path, alert: "Voice STT misconfigured: #{e.message}"
+    rescue KokoroTts::ConfigurationError, KokoroTts::EngineError => e
+      redirect_to voice_session_path, alert: "Voice TTS misconfigured: #{e.message}"
     rescue Ai::Configuration::HostedLlmError, Ai::Lease::ConfigurationError => e
       redirect_to voice_session_path, alert: "Local coach unavailable: #{e.message}"
     end

@@ -11,8 +11,9 @@ module VoiceSystemHelper
   end
 
   def install_local_voice_stack!
-    # Cloud/CI must opt into StubStt explicitly (no silent product default).
+    # Cloud/CI must opt into stub STT/TTS explicitly (no silent product default).
     ENV["VOICE_STT_BACKEND"] = "stub"
+    ENV["VOICE_TTS_BACKEND"] = "stub"
     @voice_lease_backend = Ai::Lease::MemoryBackend.new
     @voice_transport = FixtureTransport.new(file_fixture("ai/chat_completion.sse").read)
     cfg = Ai::Configuration.new(
@@ -32,6 +33,7 @@ module VoiceSystemHelper
   def clear_local_voice_stack!
     Typing::LocalStack.test_double = nil
     ENV.delete("VOICE_STT_BACKEND")
+    ENV.delete("VOICE_TTS_BACKEND")
   end
 
   def hold_foreign_gpu_lease!

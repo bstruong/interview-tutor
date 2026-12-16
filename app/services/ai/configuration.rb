@@ -23,7 +23,8 @@ module Ai
     def initialize(**attrs) = ATTRS.each { |k| instance_variable_set(:"@#{k}", attrs[k]) }
 
     def require_lease!
-      missing = { gpu_lease_name:, gpu_lease_namespace:, holder_id: }.compact_blank.keys
+      # compact_blank.keys is inverted (present keys) — select blank attrs explicitly.
+      missing = %i[gpu_lease_name gpu_lease_namespace holder_id].select { |k| public_send(k).blank? }
       raise Lease::ConfigurationError, "missing #{missing.join(', ')}" if missing.any?
       self
     end

@@ -79,5 +79,6 @@ class Ai::ChatTurnTest < ActiveSupport::TestCase
     assert_equal 512, cfg.llm_max_tokens
     assert_equal "Lead with impact.", Ai::ChatClient.from_configuration(cfg, transport: @transport).stream_chat(messages: [])
     assert_raises(Ai::Lease::ConfigurationError) { Ai::Configuration.new.require_llm! }
+    assert_equal cfg, cfg.require_lease!
   end
 end

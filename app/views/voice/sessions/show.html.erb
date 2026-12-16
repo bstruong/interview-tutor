@@ -114,6 +114,10 @@
         <p class="voice-coach__tts" data-voice-tts-chunks="<%= @tts_chunks.size %>">
           TTS: Kokoro bf_isabella (CPU) · <%= @tts_chunks.size %> chunks
         </p>
+        <% if (tts_b64 = Voice::KokoroTts.playback_b64(@tts_chunks)).present? %>
+          <audio data-voice-tts-audio autoplay preload="auto"
+                 src="data:audio/wav;base64,<%= tts_b64 %>"></audio>
+        <% end %>
       <% end %>
 
       <p class="voice-coach__lease">
