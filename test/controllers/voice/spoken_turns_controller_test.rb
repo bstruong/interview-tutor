@@ -49,7 +49,7 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-voice-tts-slot]"
     assert_select ".voice-pane--coach"
     user = @transport.last_body[:messages].find { |m| m[:role] == "user" }[:content]
-    assert_includes user, "<<live_editor_buffer>>"
+    assert_includes user, "<<live_editor_buffer lines=1-based>>"
     assert_equal 512, @transport.last_body[:max_tokens]
     assert_equal 1, PracticeAttempt.where(user: User.take).count
   end
