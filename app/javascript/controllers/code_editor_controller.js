@@ -1,9 +1,18 @@
 import { Controller } from "@hotwired/stimulus"
 
 // CodeMirror 6 via esm.sh (self-host pin later). Exposes live buffer + optional
-// selection/cursor for every typing coach turn.
+// selection/cursor for every typing coach turn. Ruby highlighting uses
+// legacy-modes + classHighlighter; token colors live in voice_workspace.css
+// (Propshaft plain CSS — no Tailwind JIT).
+//
+// Match codemirror@6.0.1's esm.sh import URLs (?target=es2022 + ^ ranges) so
+// the browser shares one @codemirror/state graph. A second state copy makes
+// StreamLanguage facets no-ops → plain black text, no .tok-* spans.
 const CM_BUNDLE = "https://esm.sh/codemirror@6.0.1"
-const CM_STATE = "https://esm.sh/@codemirror/state@6.4.1"
+const CM_STATE = "https://esm.sh/@codemirror/state@^6.0.0?target=es2022"
+const CM_LANG = "https://esm.sh/@codemirror/language@^6.0.0?target=es2022"
+const CM_RUBY = "https://esm.sh/@codemirror/legacy-modes@6.4.2/mode/ruby"
+const CM_HL = "https://esm.sh/@lezer/highlight@^1.0.0?target=es2022"
 
 export default class extends Controller {
   static targets = ["host", "buffer", "selection", "cursor", "status"]
@@ -12,9 +21,18 @@ export default class extends Controller {
   async connect() {
     this.#setStatus("Loading editor…")
     try {
-      const [{ EditorView, basicSetup }, { EditorState }] = await Promise.all([
+      const [
+        { EditorView, basicSetup },
+        { EditorState },
+        { StreamLanguage, syntaxHighlighting },
+        { ruby },
+        { classHighlighter }
+      ] = await Promise.all([
         import(/* @vite-ignore */ CM_BUNDLE),
-        import(/* @vite-ignore */ CM_STATE)
+        import(/* @vite-ignore */ CM_STATE),
+        import(/* @vite-ignore */ CM_LANG),
+        import(/* @vite-ignore */ CM_RUBY),
+        import(/* @vite-ignore */ CM_HL)
       ])
 
       const sync = EditorView.updateListener.of((update) => {
@@ -25,7 +43,13 @@ export default class extends Controller {
         parent: this.hostTarget,
         state: EditorState.create({
           doc: this.docValue || "",
-          extensions: [basicSetup, sync, EditorView.lineWrapping]
+          extensions: [
+            basicSetup,
+            StreamLanguage.define(ruby),
+            syntaxHighlighting(classHighlighter),
+            sync,
+            EditorView.lineWrapping
+          ]
         })
       })
 

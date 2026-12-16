@@ -29,6 +29,10 @@ class Voice::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/Kerry Condon|MCU/, response.body)
     # Propshaft :app expands to app/assets/**/*.css (includes voice_workspace).
     assert_match(/voice_workspace(-[a-f0-9]+)?\.css/, response.body)
+    # Token colors ship as plain CSS (classHighlighter), not Tailwind JIT.
+    css = Rails.root.join("app/assets/stylesheets/voice_workspace.css").read
+    assert_match(/\.tok-keyword/, css)
+    assert_match(/\.tok-string/, css)
     # Hard product constraint: no text chat composer in the coach panel.
     assert_select "[data-voice-coach-panel=true] textarea", count: 0
     assert_select "[data-voice-coach-panel=true] input[type=text]", count: 0

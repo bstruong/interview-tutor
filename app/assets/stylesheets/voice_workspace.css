@@ -216,6 +216,59 @@
   font-size: 0.875rem;
 }
 
+/* Ruby tokens from @lezer/highlight classHighlighter (Propshaft; no Tailwind). */
+.voice-editor__host .cm-content {
+  color: var(--vw-ink);
+}
+
+.voice-editor__host .tok-keyword,
+.voice-editor__host .tok-operator {
+  color: #9d174d;
+}
+
+.voice-editor__host .tok-string,
+.voice-editor__host .tok-regexp {
+  color: #0f766e;
+}
+
+.voice-editor__host .tok-comment {
+  color: var(--vw-muted);
+  font-style: italic;
+}
+
+.voice-editor__host .tok-number,
+.voice-editor__host .tok-bool,
+.voice-editor__host .tok-atom,
+.voice-editor__host .tok-null,
+.voice-editor__host .tok-self {
+  color: #1d4ed8;
+}
+
+.voice-editor__host .tok-variableName {
+  color: var(--vw-ink);
+}
+
+.voice-editor__host .tok-definition,
+.voice-editor__host .tok-variableName.tok-definition {
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.voice-editor__host .tok-propertyName,
+.voice-editor__host .tok-meta {
+  color: #0369a1;
+}
+
+.voice-editor__host .tok-typeName,
+.voice-editor__host .tok-className,
+.voice-editor__host .tok-namespace {
+  color: #a16207;
+}
+
+.voice-editor__host .tok-punctuation {
+  color: #475569;
+}
+
 /* Never show the MediaRecorder transfer <input type=file> in primary UX */
 .voice-pcm-input,
 input[data-voice-pcm="true"] {
