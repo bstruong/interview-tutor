@@ -98,22 +98,57 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#alert", /VOICE_STT_BACKEND required/
   end
 
-  test "empty coach content renders actionable flash for mic fetch" do
+  test "empty coach content retries once then renders actionable flash" do
     empty = Class.new do
-      def post_sse(*) = nil
+      def initialize = @calls = 0
+      attr_reader :calls
+      def post_sse(*)
+        @calls += 1
+        nil
+      end
     end.new
     Typing::LocalStack.test_double = Typing::LocalStack.new(
       config: Typing::LocalStack.test_double.config,
       lease_session: Typing::LocalStack.test_double.lease_session,
       chat_client: Ai::ChatClient.new(
         base_url: "http://<llm-endpoint>:8080/v1", model: "<coach-preset-id>",
-        transport: empty, max_tokens: 512
+        transport: empty, max_tokens: 1024
       )
     )
     post voice_spoken_turns_path, params: { buffer: "code", learner_text: "empty stream" }
     assert_response :unprocessable_entity
+    assert_equal 2, empty.calls
     assert_match(/no visible content/, flash[:alert])
     assert_select "#alert", /no visible content/
+  end
+
+  test "EmptyContent recovers on automatic retry without flash" do
+    good = file_fixture("ai/chat_completion.sse").read
+    flaky = Class.new do
+      def initialize(sse)
+        @sse = sse
+        @calls = 0
+      end
+      attr_reader :calls
+      def post_sse(_u, _body)
+        @calls += 1
+        return if @calls == 1
+        @sse.each_line { |l| (l = l.strip).start_with?("data:") && yield(l.delete_prefix("data:").strip) }
+      end
+    end.new(good)
+    Typing::LocalStack.test_double = Typing::LocalStack.new(
+      config: Typing::LocalStack.test_double.config,
+      lease_session: Typing::LocalStack.test_double.lease_session,
+      chat_client: Ai::ChatClient.new(
+        base_url: "http://<llm-endpoint>:8080/v1", model: "<coach-preset-id>",
+        transport: flaky, max_tokens: 1024
+      )
+    )
+    post voice_spoken_turns_path, params: { buffer: "code", learner_text: "flaky empty then ok" }
+    assert_response :success
+    assert_equal 2, flaky.calls
+    assert_nil flash[:alert]
+    assert_match(/Lead with impact/, response.body)
   end
 
   # Gate #73: class-load NameError if bare Net:: is resolved under module Voice.
