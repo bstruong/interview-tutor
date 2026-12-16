@@ -4,11 +4,15 @@ module Voice
   # Coach transcript HTML: fenced ```ruby blocks → .tok-* spans (same classes as
   # CodeMirror classHighlighter). Prose escaped; panel stays read-only.
   #
-  # Homelab LLMs often jam the opener (` ```rubydef `); normalize before parse.
+  # Homelab LLMs jam fences: ```rubydef, mid-line openers, end``` closers,
+  # trailing prose after the closer. Normalize before parse.
   class TranscriptMarkup
-    FENCE = /^```(\w*)\r?\n([\s\S]*?)^```[ \t]*\r?$/m
+    # Optional indent; space after ticks; closer need not end the line.
+    FENCE = /^[ \t]*```[ \t]*(\w*)[ \t]*\r?\n([\s\S]*?)^[ \t]*```(?!`)/m
     # Known Ruby fence tags glued to code (no newline after lang).
-    JAMMED_OPEN = /```(ruby|rb)(?!\r?\n|`)/i
+    JAMMED_OPEN = /```[ \t]*(ruby|rb)(?![ \t]*\r?\n|`)/i
+    # ```def… (no lang tag) — insert newline so FENCE can match.
+    BARE_JAMMED = /```(?!\w*[ \t]*\r?\n|`)/
     RUBY_LANGS = %w[ruby rb].freeze
     KEYWORDS = %w[
       def end class module if elsif else unless while until for do begin rescue
@@ -39,9 +43,17 @@ module Voice
 
     private
 
-    # ```rubydef… / ```rbputs… → insert newline so FENCE can match.
+    # Live coach shapes → line-based fences FENCE can match.
     def normalize_jammed_fences(text)
-      text.gsub(JAMMED_OPEN, "```\\1\n")
+      t = text.to_s
+      t = t.gsub(JAMMED_OPEN, "```\\1\n")
+      t = t.gsub(BARE_JAMMED, "```\n")
+      # Closer glued to code: end``` → end\n```
+      t = t.gsub(/([^`\s])```/, "\\1\n```")
+      # Opener mid-line: "Prefer: ```ruby\n" → "Prefer:\n```ruby\n"
+      t = t.gsub(/([^\n])```(\w*)\r?\n/, "\\1\n```\\2\n")
+      t = "#{t}\n```" if t.scan(/```/).size.odd?
+      t
     end
 
     def prose(chunk)

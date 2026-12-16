@@ -3,7 +3,7 @@
 require "test_helper"
 
 class Voice::TranscriptMarkupTest < ActiveSupport::TestCase
-  # Homelab-shaped fixtures: jammed openers, proper fences, mixed prose.
+  # Homelab-shaped fixtures: jammed openers/closers, mid-line fences, mixed prose.
   CASES = [
     {
       name: "proper ruby fence with newline",
@@ -56,6 +56,62 @@ class Voice::TranscriptMarkupTest < ActiveSupport::TestCase
       expect_lang: "ruby",
       expect_snippet: "foo",
       refute_fence: true
+    },
+    # Homelab FAIL after #70: opener normalize alone was not enough.
+    {
+      name: "Homelab FAIL: jammed closer end```",
+      input: "```rubydef two_sum(nums, target)\n  seen = {}\nend```",
+      expect_code: true,
+      expect_tok: true,
+      expect_lang: "ruby",
+      expect_snippet: "two_sum",
+      refute_fence: true
+    },
+    {
+      name: "Homelab FAIL: mid-line jammed opener",
+      input: "Prefer: ```rubydef two_sum(nums, target)\n  seen = {}\nend\n```\nnext.",
+      expect_code: true,
+      expect_tok: true,
+      expect_lang: "ruby",
+      expect_snippet: "two_sum",
+      refute_fence: true
+    },
+    {
+      name: "Homelab FAIL: mid-line jam + glued closer + trailing prose",
+      input: "Try: ```rubydef two_sum(nums, target)\n  seen = {}\nend``` done",
+      expect_code: true,
+      expect_tok: true,
+      expect_lang: "ruby",
+      expect_snippet: "two_sum",
+      expect_escape: "done",
+      refute_fence: true
+    },
+    {
+      name: "indented fence lines still highlight",
+      input: "  ```ruby\ndef hi\nend\n  ```",
+      expect_code: true,
+      expect_tok: true,
+      expect_lang: "ruby",
+      expect_snippet: "hi",
+      refute_fence: true
+    },
+    {
+      name: "unclosed jammed opener closes at end",
+      input: "```rubydef two_sum(nums, target)\n  seen = {}\nend",
+      expect_code: true,
+      expect_tok: true,
+      expect_lang: "ruby",
+      expect_snippet: "two_sum",
+      refute_fence: true
+    },
+    {
+      name: "space after ticks before lang",
+      input: "``` ruby\ndef hi\nend\n```",
+      expect_code: true,
+      expect_tok: true,
+      expect_lang: "ruby",
+      expect_snippet: "hi",
+      refute_fence: true
     }
   ].freeze
 
@@ -80,5 +136,15 @@ class Voice::TranscriptMarkupTest < ActiveSupport::TestCase
       assert_includes html, c[:expect_escape] if c[:expect_escape]
       refute_includes html, "```" if c[:refute_fence]
     end
+  end
+
+  test "helper path emits pre.voice-transcript__code for Homelab FAIL shape" do
+    html = ApplicationController.helpers.voice_coach_transcript(
+      "Try: ```rubydef two_sum(nums, target)\n  seen = {}\nend``` done"
+    )
+    assert_kind_of ActiveSupport::SafeBuffer, html
+    assert_includes html, '<pre class="voice-transcript__code"'
+    assert_includes html, "tok-keyword"
+    refute_includes html, "```"
   end
 end
