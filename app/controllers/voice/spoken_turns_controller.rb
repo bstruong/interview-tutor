@@ -6,13 +6,12 @@ module Voice
       @problem = Typing::ProblemFixture.default
       stack = Typing::LocalStack.build
       pcm = extract_pcm(params[:pcm])
-      pcm = "\0".b if pcm.blank? && params[:learner_text].blank?
       result = SpokenTurn.call(
         user: Current.user, buffer: params.require(:buffer),
         selection: params[:selection], cursor: params[:cursor],
         learner_text: params[:learner_text].presence, pcm:,
         lease_session: stack.lease_session, chat_client: stack.chat_client,
-        tts: KokoroTts.stub, problem: @problem
+        stt: Stt.build, tts: KokoroTts.stub, problem: @problem
       )
       @buffer = params[:buffer]
       @learner_text = result.learner_text
@@ -29,6 +28,8 @@ module Voice
       redirect_to voice_session_path, alert: "Live editor buffer is required on every spoken coach turn."
     rescue SpokenTurn::MissingTranscriptError
       redirect_to voice_session_path, alert: "Spoken turn needs microphone audio (or a transcript). Allow the mic, then hold Speak and release to send."
+    rescue Stt::ConfigurationError, Stt::Http::Error => e
+      redirect_to voice_session_path, alert: "Voice STT misconfigured: #{e.message}"
     rescue Ai::Configuration::HostedLlmError, Ai::Lease::ConfigurationError => e
       redirect_to voice_session_path, alert: "Local coach unavailable: #{e.message}"
     end

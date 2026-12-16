@@ -17,9 +17,9 @@ module Voice
 
     def self.call(**) = new(**).call
 
-    def initialize(user:, buffer:, lease_session:, chat_client:,
+    def initialize(user:, buffer:, lease_session:, chat_client:, stt:,
                    learner_text: nil, pcm: nil, selection: nil, cursor: nil,
-                   stt: StubStt.new, tts: nil, problem: Typing::ProblemFixture.default)
+                   tts: nil, problem: Typing::ProblemFixture.default)
       @user, @buffer, @lease_session, @chat_client = user, buffer.to_s, lease_session, chat_client
       @learner_text, @pcm, @selection, @cursor = learner_text, pcm, selection.presence, cursor
       @stt, @tts, @problem = stt, tts, problem
