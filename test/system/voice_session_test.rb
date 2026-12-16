@@ -55,10 +55,25 @@ class VoiceSessionTest < ApplicationSystemTestCase
     assert_selector "[data-voice-line='coach']", text: /Lead with impact/, wait: 15
     assert_selector "[data-voice-coach-state='speaking']"
     assert_selector "[data-voice-tts-chunks]"
+    assert_selector "[data-voice-tts-audio]", visible: :all
     user = @voice_transport.last_body[:messages].find { |m| m[:role] == "user" }[:content]
     assert_includes user, "<<live_editor_buffer>>"
     assert_includes user, "e2e buffer"
     assert_equal 512, @voice_transport.last_body[:max_tokens]
+  end
+
+  test "transcript keeps prior turns across Speak" do
+    visit voice_session_path
+    wait_for_codemirror!
+    stub_browser_mic!
+    set_live_editor_buffer!("def one\nend")
+    speak_turn!
+    assert_selector "[data-voice-line='coach']", count: 1, wait: 15
+    Typing::LocalStack.test_double.lease_session.instance_variable_set(:@state, :idle)
+    set_live_editor_buffer!("def two\nend")
+    speak_turn!
+    assert_selector "[data-voice-line='coach']", count: 2, wait: 15
+    assert_selector "[data-voice-line='learner']", count: 2
   end
 
   test "busy lease shows fail-closed banner" do

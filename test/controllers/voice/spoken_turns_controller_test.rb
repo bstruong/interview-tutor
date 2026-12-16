@@ -45,11 +45,28 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-voice-coach-panel=true] textarea", count: 0
     assert_select "[data-voice-coach-state=speaking]"
     assert_select "[data-voice-tts-chunks]"
+    assert_select "[data-voice-tts-audio]"
+    assert_select "[data-voice-tts-slot]"
     assert_select ".voice-pane--coach"
     user = @transport.last_body[:messages].find { |m| m[:role] == "user" }[:content]
     assert_includes user, "<<live_editor_buffer>>"
     assert_equal 512, @transport.last_body[:max_tokens]
     assert_equal 1, PracticeAttempt.where(user: User.take).count
+  end
+
+  test "transcript accumulates across spoken turns in one session" do
+    get voice_session_path
+    post voice_spoken_turns_path, params: { buffer: "def a\nend", learner_text: "first turn phrase" }
+    assert_response :success
+    # test_double reuses one Session; product build() mints idle per request.
+    Typing::LocalStack.test_double.lease_session.instance_variable_set(:@state, :idle)
+    post voice_spoken_turns_path, params: { buffer: "def b\nend", learner_text: "second turn phrase" }
+    assert_response :success
+    assert_select "[data-voice-line=learner]", count: 2
+    assert_select "[data-voice-line=coach]", count: 2
+    assert_match(/first turn phrase/, response.body)
+    assert_match(/second turn phrase/, response.body)
+    assert_equal 2, PracticeAttempt.where(user: User.take).count
   end
 
   test "create accepts uploaded pcm audio blob on explicit stub backend" do
