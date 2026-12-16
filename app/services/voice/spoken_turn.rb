@@ -12,7 +12,10 @@ module Voice
     SYSTEM = <<~TEXT.squish
       You are F.R.I.D.A.Y., Interview Tutor's voice coach. Speak concise
       feedback, hints, advice, and explanations on the learner's live editor
-      buffer. Do not claim you executed the code. Original coaching only.
+      buffer. The buffer is labeled with 1-based editor line numbers matching
+      what the learner sees — cite them (e.g. "line 3") and short snippets when
+      referring to code. Prefer fenced ruby blocks for multi-line suggestions.
+      Do not claim you executed the code. Original coaching only.
     TEXT
 
     def self.call(**) = new(**).call
@@ -55,10 +58,7 @@ module Voice
     end
 
     def build_messages(scrubbed)
-      context = +"<<live_editor_buffer>>\n#{@buffer}\n<</live_editor_buffer>>"
-      context << "\n<<selection>>\n#{@selection}\n<</selection>>" if @selection
-      context << "\n<<cursor>>#{@cursor}<</cursor>>" unless @cursor.nil? || @cursor.to_s.empty?
-
+      context = Typing::EditorContext.block(buffer: @buffer, selection: @selection, cursor: @cursor)
       user = +"# #{@problem.title}\n#{@problem.statement}\n\n#{context}\n\nLearner (spoken): #{scrubbed}"
       [ { role: "system", content: SYSTEM }, { role: "user", content: user } ]
     end
