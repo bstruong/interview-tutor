@@ -15,14 +15,20 @@ class Voice::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-voice-coach-panel=true]", count: 1
     assert_select "[data-voice-mic=start]", count: 1
     assert_select "[data-voice-mic=start][data-action*='voice-mic#holdStart']", count: 1
-    assert_select "[data-voice-mic-target=pcm]", count: 1
+    assert_select "[data-voice-mic-target=pcm].voice-pcm-input", count: 1
+    assert_select "[data-voice-pcm=true][aria-hidden=true]", count: 1
     assert_select "[data-voice-transcript=readonly]", count: 1
+    assert_select ".voice-workspace", count: 1
+    assert_select ".voice-workspace__grid", count: 1
     assert_select ".voice-pane--editor", count: 1
     assert_select ".voice-pane--coach", count: 1
     assert_select ".voice-mic__disc", count: 1
+    assert_select ".voice-editor__chrome", text: /Ruby/
     assert_select ".voice-workspace__mode", text: /Local-only/
     assert_select ".voice-coach__header h2", text: "F.R.I.D.A.Y."
     assert_no_match(/Kerry Condon|MCU/, response.body)
+    # Propshaft :app expands to app/assets/**/*.css (includes voice_workspace).
+    assert_match(/voice_workspace(-[a-f0-9]+)?\.css/, response.body)
     # Hard product constraint: no text chat composer in the coach panel.
     assert_select "[data-voice-coach-panel=true] textarea", count: 0
     assert_select "[data-voice-coach-panel=true] input[type=text]", count: 0
