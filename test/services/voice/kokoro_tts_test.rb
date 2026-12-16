@@ -31,5 +31,7 @@ class Voice::KokoroTtsTest < ActiveSupport::TestCase
     ).synthesize("Ship it.")[0]
     assert_equal 2, chunk.sample_count
     assert chunk.pcm_b64.present?
+    spoken = Voice::KokoroTts.stub.synthesize("Aim for O(n) or $O(n^2)$.")[0]
+    assert_equal "Aim for oh of n or oh of n squared.", spoken.text
   end
 end

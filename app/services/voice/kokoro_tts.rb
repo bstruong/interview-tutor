@@ -79,7 +79,8 @@ module Voice
     end
 
     def synthesize(text)
-      split_sentences(text).map do |sentence|
+      # Normalize for speech only; callers keep raw coach text for display/persist.
+      split_sentences(SpeakNormalizer.call(text)).map do |sentence|
         samples, rate = @engine.create(sentence, voice: @voice, speed: 1.0, lang: LANG)
         rate = Integer(rate)
         pcm = samples.map { |f| [ [ (f * 32_767).round, -32_768 ].max, 32_767 ].min }.pack("s<*")
