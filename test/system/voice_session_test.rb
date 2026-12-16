@@ -19,6 +19,14 @@ class VoiceSessionTest < ApplicationSystemTestCase
     assert_selector "[data-voice-editor='cursor']", visible: :all
   end
 
+  test "Ruby starter gets CodeMirror syntax highlight classes" do
+    visit voice_session_path
+    wait_for_codemirror!
+    # classHighlighter + legacy ruby mode → .tok-keyword on def/end, etc.
+    assert_selector ".voice-editor__host .tok-keyword", wait: 10
+    assert_selector ".voice-editor__host .tok-comment", wait: 5
+  end
+
   test "coach panel has no text chat composer" do
     visit voice_session_path
     wait_for_codemirror!
