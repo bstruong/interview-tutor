@@ -25,3 +25,9 @@ Strip emails/phones/URLs/keys; replace person/company names when detected; send 
 ## Kill switch
 
 A cluster/app setting forces local-only routing and should deny egress to the proxy.
+
+## Error reporting (GlitchTip)
+
+Self-hosted GlitchTip via `SENTRY_DSN` (Sentry protocol; unset = no-op). Optional
+`SENTRY_ENVIRONMENT` / `SENTRY_RELEASE`. Scrubs PII, transcript/PCM keys, audio
+paths; never attaches raw audio. Placeholders only — see `.env.example`.
