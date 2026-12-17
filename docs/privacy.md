@@ -28,6 +28,12 @@ A cluster/app setting forces local-only routing and should deny egress to the pr
 
 ## Error reporting (GlitchTip)
 
-Self-hosted GlitchTip via `SENTRY_DSN` (Sentry protocol; unset = no-op). Optional
-`SENTRY_ENVIRONMENT` / `SENTRY_RELEASE`. Scrubs PII, transcript/PCM keys, audio
-paths; never attaches raw audio. Placeholders only — see `.env.example`.
+Self-hosted GlitchTip (Sentry protocol). Env (placeholders only; never commit real DSN):
+
+| Var | Role |
+| --- | --- |
+| `SENTRY_DSN` | Enable SDK + Speak/mic JS. **Unset = no-op.** e.g. `https://<public-key>@glitchtip.<site>.local/<project-id>` |
+| `SENTRY_ENVIRONMENT` | Optional (defaults to `Rails.env`) |
+| `SENTRY_RELEASE` | Optional release tag |
+
+Scrubs PII, transcript/PCM keys, and audio paths; never attaches raw audio.
