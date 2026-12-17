@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { captureSpeakError } from "glitchtip"
 
 // Hold Speak → mic → fetch turn (keeps gesture audio unlock). Clear mic errors.
 export default class extends Controller {
@@ -265,6 +266,7 @@ export default class extends Controller {
     this.starting = false
     this.#setStatus(text, "error")
     this.#ui(false)
+    captureSpeakError(text)
   }
 
   #setStatus(text, kind = "idle") {

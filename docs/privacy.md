@@ -25,3 +25,15 @@ Strip emails/phones/URLs/keys; replace person/company names when detected; send 
 ## Kill switch
 
 A cluster/app setting forces local-only routing and should deny egress to the proxy.
+
+## Error reporting (GlitchTip)
+
+Self-hosted GlitchTip (Sentry protocol). Env (placeholders only; never commit real DSN):
+
+| Var | Role |
+| --- | --- |
+| `SENTRY_DSN` | Enable SDK + Speak/mic JS. **Unset = no-op.** e.g. `https://<public-key>@glitchtip.<site>.local/<project-id>` |
+| `SENTRY_ENVIRONMENT` | Optional (defaults to `Rails.env`) |
+| `SENTRY_RELEASE` | Optional release tag |
+
+Scrubs PII, transcript/PCM keys, and audio paths; never attaches raw audio.

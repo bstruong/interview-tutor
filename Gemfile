@@ -37,6 +37,10 @@ gem "thruster", require: false
 # Database-backed Active Job backend (Rails 8)
 gem "solid_queue"
 
+# GlitchTip-compatible error reporting (Sentry protocol). No-op when SENTRY_DSN unset.
+gem "sentry-ruby", "~> 7.3"
+gem "sentry-rails", "~> 7.3"
+
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", ">= 2.0.3"
 
