@@ -1,0 +1,43 @@
+<% content_for :title, "Session — #{@session.problem_title}" %>
+<% content_for :main_class, "voice-workspace-shell" %>
+
+<div class="voice-workspace" data-history="detail">
+  <header class="voice-workspace__top">
+    <p class="voice-workspace__brand">Interview Tutor</p>
+    <p class="voice-workspace__mode"><span class="voice-workspace__mode-dot" aria-hidden="true"></span> History · text only</p>
+  </header>
+
+  <section class="voice-pane voice-pane--coach" style="max-width:42rem;margin:1rem auto;width:100%">
+    <h1 class="voice-pane__title"><%= @session.problem_title %></h1>
+    <p class="voice-pane__statement">
+      <%= l(@session.started_at, format: :long) %>
+      <% if @session.finished? %> · finished <%= l(@session.finished_at, format: :short) %><% end %>
+    </p>
+
+    <div aria-label="Read-only transcript" data-voice-transcript="readonly" class="voice-transcript">
+      <% if @turns.any? %>
+        <% @turns.each do |turn| %>
+          <div data-voice-line="learner" class="voice-transcript__line voice-transcript__line--learner">
+            <span class="voice-transcript__who">You:</span> <%= turn.learner_text %>
+          </div>
+          <div data-voice-line="coach" class="voice-transcript__line voice-transcript__line--coach">
+            <span class="voice-transcript__who">F.R.I.D.A.Y.:</span>
+            <%= voice_coach_transcript(turn.coach_text) %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="voice-transcript__empty">No spoken turns in this session.</p>
+      <% end %>
+    </div>
+
+    <% if @session.final_buffer.present? %>
+      <h2 class="voice-pane__title" style="margin-top:1rem;font-size:1rem">Final buffer</h2>
+      <pre class="voice-transcript__code" data-history="final-buffer"><code><%= @session.final_buffer %></code></pre>
+    <% end %>
+  </section>
+
+  <p class="voice-workspace__back">
+    <%= link_to "All history", history_path %>
+    <%= link_to "Back home", root_path %>
+  </p>
+</div>
