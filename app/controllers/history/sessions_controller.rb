@@ -3,7 +3,8 @@
 module History
   class SessionsController < ApplicationController
     def index
-      @sessions = Current.user.practice_sessions.newest_first.includes(:practice_attempts)
+      @sessions = Current.user.practice_sessions.newest_first
+        .joins(:practice_attempts).distinct.includes(:practice_attempts)
     end
 
     def show
