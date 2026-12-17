@@ -23,10 +23,10 @@ module Voice
 
     def initialize(user:, buffer:, lease_session:, chat_client:, stt:,
                    learner_text: nil, pcm: nil, selection: nil, cursor: nil,
-                   tts: nil, problem: Typing::ProblemFixture.default)
+                   tts: nil, problem: Typing::ProblemFixture.default, practice_session: nil)
       @user, @buffer, @lease_session, @chat_client = user, buffer.to_s, lease_session, chat_client
       @learner_text, @pcm, @selection, @cursor = learner_text, pcm, selection.presence, cursor
-      @stt, @tts, @problem = stt, tts, problem
+      @stt, @tts, @problem, @practice_session = stt, tts, problem, practice_session
     end
 
     def call
@@ -42,7 +42,10 @@ module Voice
       turn = Ai::ChatTurn.new(lease_session: @lease_session, chat_client: @chat_client)
       coach = turn.run!(messages:)
       chunks = @tts ? @tts.synthesize(coach) : []
-      attempt = Practice::RecordAttempt.call(user: @user, learner_text: scrubbed, coach_text: coach, pcm: @pcm)
+      attempt = Practice::RecordAttempt.call(
+        user: @user, learner_text: scrubbed, coach_text: coach, pcm: @pcm,
+        practice_session: @practice_session
+      )
       Result.new(status: :ok, learner_text: scrubbed, coach_text: coach, busy_signal: nil,
                  messages:, attempt:, tts_chunks: chunks)
     rescue Ai::Lease::BusyError, Ai::Lease::ForeignHolderError => e

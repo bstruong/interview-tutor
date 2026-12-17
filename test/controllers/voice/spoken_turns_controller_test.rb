@@ -67,6 +67,9 @@ class Voice::SpokenTurnsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/first turn phrase/, response.body)
     assert_match(/second turn phrase/, response.body)
     assert_equal 2, PracticeAttempt.where(user: User.take).count
+    ps = PracticeSession.where(user: User.take).order(:id).last
+    assert_equal 2, ps.practice_attempts.count
+    assert_nil ps.final_buffer
   end
 
   test "create accepts uploaded pcm audio blob on explicit stub backend" do

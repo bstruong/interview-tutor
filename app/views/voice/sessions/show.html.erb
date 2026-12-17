@@ -26,6 +26,7 @@
 
   <%# turbo:false — multipart Speak submit full-page renders (Turbo requires redirects). %>
   <%= form_with url: voice_spoken_turns_path, method: :post,
+        id: "voice-speak-form",
         class: "voice-workspace__grid",
         multipart: true, data: { turbo: false, voice_mic_target: "form" } do %>
     <section aria-label="Solution editor" class="voice-pane voice-pane--editor">
@@ -144,5 +145,9 @@
     </aside>
   <% end %>
 
-  <p class="voice-workspace__back"><%= link_to "Back home", root_path %></p>
+  <p class="voice-workspace__back">
+    <button type="submit" form="voice-speak-form" formaction="<%= finish_voice_session_path %>"
+            formmethod="post" class="voice-workspace__leave">Save &amp; leave</button>
+    <%= link_to "Back home", root_path %>
+  </p>
 </div>
