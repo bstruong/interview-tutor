@@ -33,6 +33,13 @@ class Voice::SessionsControllerTest < ActionDispatch::IntegrationTest
     css = Rails.root.join("app/assets/stylesheets/voice_workspace.css").read
     assert_match(/\.tok-keyword/, css)
     assert_match(/\.tok-string/, css)
+    # Transcript code fences wrap; never overflow-x: auto/scroll.
+    block = css[/\.voice-transcript__code\s*\{[^}]+\}/m]
+    assert block, "expected .voice-transcript__code rule"
+    assert_match(/white-space:\s*pre-wrap/, block)
+    assert_match(/overflow-x:\s*hidden/, block)
+    refute_match(/overflow-x:\s*(auto|scroll)/, block)
+    assert_match(/\.voice-transcript__code\s+\.tok-keyword/, css)
     # Hard product constraint: no text chat composer in the coach panel.
     assert_select "[data-voice-coach-panel=true] textarea", count: 0
     assert_select "[data-voice-coach-panel=true] input[type=text]", count: 0

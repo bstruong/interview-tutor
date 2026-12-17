@@ -506,12 +506,24 @@ input[data-voice-pcm="true"] {
 .voice-transcript__line--learner .voice-transcript__who { color: #1d4ed8; }
 .voice-transcript__line--coach .voice-transcript__who { color: var(--vw-teal); }
 
-/* Transcript fences reuse editor tok-* names (Voice::TranscriptMarkup). */
+/* Transcript fences reuse editor tok-* names (Voice::TranscriptMarkup).
+ * Wrap long lines — never horizontal scroll (Brian nit). */
 .voice-transcript__code {
-  margin: 0.5rem 0 0; overflow-x: auto; border: 1px solid var(--vw-line);
-  border-radius: 0.375rem; background: #f8fafc; padding: 0.625rem 0.75rem;
+  margin: 0.5rem 0 0;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  border: 1px solid var(--vw-line);
+  border-radius: 0.375rem;
+  background: #f8fafc;
+  padding: 0.625rem 0.75rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.8rem; line-height: 1.45; white-space: pre; color: var(--vw-ink);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  color: var(--vw-ink);
 }
 .voice-transcript__code code { font: inherit; background: transparent; padding: 0; }
 .voice-transcript__code .tok-keyword { color: #9d174d; }
