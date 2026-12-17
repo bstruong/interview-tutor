@@ -1,0 +1,26 @@
+<% content_for :title, "History — Interview Tutor" %>
+
+<main class="container mx-auto max-w-2xl px-4 py-16">
+  <h1 class="text-3xl font-semibold tracking-tight">History</h1>
+  <p class="mt-3 opacity-80">Past sessions — transcript + final buffer text only. No audio.</p>
+
+  <% if @sessions.any? %>
+    <ul class="mt-8 space-y-3" data-history="list">
+      <% @sessions.each do |session| %>
+        <li>
+          <%= link_to history_session_path(session), class: "underline", data: { history: "row" } do %>
+            <%= session.problem_title %> · <%= l(session.started_at, format: :short) %>
+            · <%= pluralize(session.practice_attempts.size, "turn") %><% unless session.finished? %> (open)<% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-8 opacity-70" data-history="empty">No sessions yet. Speak, then Save &amp; leave.</p>
+  <% end %>
+
+  <p class="mt-10 flex flex-wrap gap-3">
+    <%= link_to "Voice workspace", voice_session_path, class: "rounded bg-gray-900 px-3 py-2 text-sm text-white" %>
+    <%= link_to "Back home", root_path, class: "rounded border border-gray-300 px-3 py-2 text-sm" %>
+  </p>
+</main>
