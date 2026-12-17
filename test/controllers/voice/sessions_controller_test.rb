@@ -51,4 +51,13 @@ class Voice::SessionsControllerTest < ActionDispatch::IntegrationTest
     get voice_session_path
     assert_redirected_to new_session_path
   end
+
+  test "finish persists final buffer once on open session" do
+    get voice_session_path
+    ps = PracticeSession.where(user: User.take).order(:id).last
+    post finish_voice_session_path, params: { buffer: "def done\nend" }
+    assert_redirected_to root_path
+    assert_equal "def done\nend", ps.reload.final_buffer
+    assert ps.finished?
+  end
 end

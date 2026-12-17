@@ -8,7 +8,9 @@ Rails.application.routes.draw do
   end
 
   namespace :voice do
-    resource :session, only: :show
+    resource :session, only: :show do
+      post :finish
+    end
     resources :spoken_turns, only: :create
   end
 

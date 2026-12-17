@@ -15,13 +15,14 @@ module Voice
       @problem = Typing::ProblemFixture.default
       stack = Typing::LocalStack.build
       pcm = extract_pcm(params[:pcm])
-      session[:voice_opened_at] ||= Time.current.iso8601(6)
+      @practice_session = ensure_practice_session!
       result = SpokenTurn.call(
         user: Current.user, buffer: params.require(:buffer),
         selection: params[:selection], cursor: params[:cursor],
         learner_text: params[:learner_text].presence, pcm:,
         lease_session: stack.lease_session, chat_client: stack.chat_client,
-        stt: Stt.build, tts: KokoroTts.build, problem: @problem
+        stt: Stt.build, tts: KokoroTts.build, problem: @problem,
+        practice_session: @practice_session
       )
       @buffer = params[:buffer]
       @learner_text = result.learner_text
@@ -65,10 +66,16 @@ module Voice
       value.to_s.b
     end
 
+    def ensure_practice_session!
+      id = session[:practice_session_id]
+      ps = Current.user.practice_sessions.find_by(id:) if id
+      ps ||= Practice::VoiceSession.start(user: Current.user, problem: @problem)
+      session[:practice_session_id] = ps.id
+      ps
+    end
+
     def load_transcript_turns!
-      @transcript_turns = Current.user.practice_attempts
-        .where(created_at: Time.zone.parse(session[:voice_opened_at])..)
-        .order(:id)
+      @transcript_turns = (@practice_session || ensure_practice_session!).practice_attempts.order(:id)
     end
 
     # Render (not redirect) so voice-mic fetch can swap flash into the panel.
@@ -76,7 +83,7 @@ module Voice
       flash.now[:alert] = message
       @problem ||= Typing::ProblemFixture.default
       @buffer = params[:buffer]
-      session[:voice_opened_at] ||= Time.current.iso8601(6)
+      @practice_session = ensure_practice_session!
       load_transcript_turns!
       render "voice/sessions/show", status: :unprocessable_entity
     end
