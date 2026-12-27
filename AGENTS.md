@@ -98,7 +98,7 @@ Tag **every** scope (and pitch section) as `cloud` or `homelab`.
 |---|---|---|
 | Unit, lint, CI | Run the verification commands in this file | Same checks via GitHub Actions or configured self-hosted runners |
 | Integration needing lab services | Explicitly enabled stubs, offline mode, or recorded synthetic fixtures | Operator runs real services from a handoff checklist |
-| Cluster apply or secret sealing | Open a manifest PR only; never apply or seal | Brian or Grok Bot applies after review |
+| Cluster apply or secret sealing | Open a manifest PR only; never apply or seal | Operator or Grok Bot applies after review |
 | GPU or local inference | Use an explicit stub or report the check as not run | Operator runs `<gpu-node>` / local server from a handoff |
 
 Do **not** add Cloud→Homelab tunnels so agents can “hit real STT.” Validate lab behavior via handoff; keep Cloud acceptance on GWT-backed Minitest substitutes.
