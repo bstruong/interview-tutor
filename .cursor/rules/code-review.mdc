@@ -39,6 +39,8 @@ below = manual / Cursor layer on top.**
   acceptance expansion.
 - Until Brian bets product scopes: docs/CI/conventions only.
 
+- **Acceptance (soft warning):** warn if a behavior PR lacks Intent or a complete Given/When/Then scenario mapped 1:1 to an ordinary automated test. Docs/chore PRs may write `N/A — docs/chore; no behavior change`. This becomes a hard FLAG after one cool-down; until then it does not block approval.
+
 ### 2. Alignment
 
 - Locked stack: Rails 8 + Postgres + Solid Queue + Hotwire; local-first voice;
@@ -55,6 +57,8 @@ below = manual / Cursor layer on top.**
 - No N+1; migrations via Rails generators; destructive migrations called out.
 
 ### 4. Safety & Risk
+
+- **Silent stubs — FLAG:** production/default paths using stubs, fakes, or offline stand-ins without an explicit, loud opt-in (env flag, `*_OFFLINE_MODE`) or a documented test-only path. Test-only stubs are allowed.
 
 - **Public-repo hygiene:** no machine names, private repo names, hostnames,
   private IPs, overlay/tailnet info, real lease/service names, or secret values.

@@ -92,29 +92,26 @@ Tag **every** scope (and pitch section) as `cloud` or `homelab`.
   Cluster-wide, networking, and secrets-infra changes always need Brian’s
   review (generic policy — no private manifests inventory in this repo).
 
-### Reproduce matrix (voice / STT / LLM)
+### Reproduce matrix (cloud vs homelab)
 
-| Where | Reach | How to reproduce |
-|-------|-------|------------------|
-| **Cloud / CI** | No Homelab STT/LLM — by design; no tunnels or VPN into the lab | Explicit stubs/doubles + Given/When/Then → Minitest |
-| **Homelab** | Operator-run STT/TTS/LLM only | Operator handoff + morning/evening check-in; never invent inventory |
+| Verify | Cloud agent | Homelab (morning/evening) |
+|---|---|---|
+| Unit, lint, CI | Run the verification commands in this file | Same checks via GitHub Actions or configured self-hosted runners |
+| Integration needing lab services | Explicitly enabled stubs, offline mode, or recorded synthetic fixtures | Operator runs real services from a handoff checklist |
+| Cluster apply or secret sealing | Open a manifest PR only; never apply or seal | Brian or Grok Bot applies after review |
+| GPU or local inference | Use an explicit stub or report the check as not run | Operator runs `<gpu-node>` / local server from a handoff |
 
 Do **not** add Cloud→Homelab tunnels so agents can “hit real STT.” Validate lab behavior via handoff; keep Cloud acceptance on GWT-backed Minitest substitutes.
 
 ## Skills
 
-Agent skills live under [`.cursor/skills/`](.cursor/skills/). Read the matching
-`SKILL.md` when the task fits:
+Read only the matching skill on demand. New skills use `name`, `description`, `triggers`, and `lane` (`cloud`, `homelab`, `either`) frontmatter, followed by Purpose, Steps, Done when, No-gos, and Public-repo placeholders.
 
-- [`voice-stub-vs-real`](.cursor/skills/voice-stub-vs-real/SKILL.md) — tell
-  `StubStt` / `KokoroTts.stub` from real Homelab STT/TTS before debugging
-  audio; Cloud system e2e vs Homelab checklist reproduce split
-- [`local-rails-run`](.cursor/skills/local-rails-run/SKILL.md) — mise, Postgres,
-  boot, and verification from AGENTS.md / CONTRIBUTING / README
-- [`pr-prep-shrek`](.cursor/skills/pr-prep-shrek/SKILL.md) — size gate,
-  invariants, sticky Shrek verdict, Composer five-check before merge
-- [`homelab-handoff`](.cursor/skills/homelab-handoff/SKILL.md) — draft operator
-  checklist / handoff with placeholders only (no Homelab PII)
+- [public-repo-leak-check](.cursor/skills/public-repo-leak-check/SKILL.md) — before committing, pushing, or opening a PR
+- [pr-prep-shrek](.cursor/skills/pr-prep-shrek/SKILL.md) — PR Intent + Given/When/Then and Shrek review
+- [local-rails-run](.cursor/skills/local-rails-run/SKILL.md) — local setup and verification
+- [homelab-handoff](.cursor/skills/homelab-handoff/SKILL.md) — operator handoff
+- [voice-stub-vs-real](.cursor/skills/voice-stub-vs-real/SKILL.md) — voice and STT debugging
 
 ## Design habits
 
