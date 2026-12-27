@@ -1,14 +1,18 @@
 ## Intent
 
-<!-- One or two sentences: what this PR changes and why. -->
+<!-- One sentence: why this PR exists, readable without the diff. -->
 
-## Acceptance (Given / When / Then)
+## Acceptance scenarios (Given / When / Then)
 
-<!-- Write scenarios that map 1:1 to ordinary Minitest names (unit, integration, or system). Do not use Cucumber/Gherkin runners. Cloud PRs: use stubs/doubles. Homelab-only behavior: note operator handoff, not CI tunnels. -->
+<!-- Map each scenario 1:1 to an ordinary Minitest, pytest, or RSpec test. For docs/chore PRs with no behavior change, write: N/A — docs/chore; no behavior change -->
 
-- **Given** …
-  **When** …
-  **Then** … (`test/...`)
+1. **Given** … **When** … **Then** …
+   - Test: `test_<snake_case>` or `tests/test_<name>.py::test_<snake_case>`
+
+## Cloud vs homelab verify
+
+- Cloud (this PR / CI):
+- Homelab (handoff if needed, or N/A):
 
 ## Out of scope
 

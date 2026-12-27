@@ -4,11 +4,17 @@ description: >-
   Prepare an Interview Tutor PR for free Shrek merge gates: ≤150 churn,
   invariant scan, sticky verdict, then Composer five-check. Use before opening
   or merging a PR, or when sticky is FLAGGED.
+triggers: [PR, pull request, Shrek, GWT, merge]
+lane: cloud
 ---
 
 # PR prep (Shrek)
 
 Free tooling only — no paid LLM review. Sticky CI ≠ full merge judgment.
+
+## PR description
+
+Fill in `.github/pull_request_template.md`: one-sentence Intent, each Given/When/Then scenario mapped 1:1 to an ordinary test, and cloud vs homelab verification. Docs/chore PRs may write `N/A — docs/chore; no behavior change`. Read `public-repo-leak-check` before pushing.
 
 ## Local gates (match Review workflow)
 
